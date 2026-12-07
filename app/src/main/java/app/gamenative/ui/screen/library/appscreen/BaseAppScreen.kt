@@ -716,28 +716,13 @@ abstract class BaseAppScreen {
     protected open fun getOptimizeOption(
         context: Context,
         libraryItem: LibraryItem,
-    ): AppMenuOption? {
-        // optimize tunes the wine container from wine session samples; html5 runs never produce any.
-        val isHtml5 = Html5Routing.rememberIsHtml5App(context, libraryItem.appId)
-        if (isHtml5) return null
-        return AppMenuOption(
-            optionType = AppOptionMenuType.Optimize,
-            onClick = { requestOptimize(libraryItem.appId) },
-            // A goal can only be picked once the game has run in its container.
-            enabled = SessionReport.hasRun(context, libraryItem.appId),
-        )
-    }
+    ): AppMenuOption? = null // Morpheus: the server-backed Optimize feature is removed.
 
     @Composable
     protected open fun getBrowseCommunityConfigsOption(
         context: Context,
         libraryItem: LibraryItem,
-    ): AppMenuOption? {
-        return AppMenuOption(
-            optionType = AppOptionMenuType.BrowseCommunityConfigs,
-            onClick = { requestCommunityConfigs(libraryItem.appId) },
-        )
-    }
+    ): AppMenuOption? = null // Morpheus: community configs came from GameNative's server.
 
     /**
      * Get export-config menu option. Subclasses can override to customize behavior

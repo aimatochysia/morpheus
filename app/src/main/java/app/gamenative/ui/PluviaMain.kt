@@ -102,7 +102,6 @@ import app.gamenative.billing.PlayBilling
 import app.gamenative.api.DebugReportApi
 import app.gamenative.api.SupportApi
 import app.gamenative.ui.component.dialog.AccountSignInDialog
-import app.gamenative.ui.component.dialog.OptimizeCardHost
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
 import app.gamenative.ui.component.dialog.DebugPreRunDialog
 import app.gamenative.ui.component.dialog.DebugReportDialog
@@ -2107,11 +2106,6 @@ fun PluviaMain(
                 },
             )
 
-            OptimizeCardHost(
-                gameRunning = state.currentScreen == PluviaScreen.XServer,
-                blocked = msgDialogState.visible || gameFeedbackState.visible || debugReportState.visible ||
-                    membershipPlansVisible || membershipSignInVisible || debugAccountPrompt != null,
-            )
 
             debugPaywallReason?.let { reason ->
                 Box(modifier = Modifier.zIndex(5f)) {
@@ -2814,14 +2808,8 @@ fun preLaunchApp(
             Timber.tag("GameFixes").w(e, "Game fixes failed in preLaunchApp")
         }
 
-        if (!bootToContainer && !useTemporaryOverride) {
-            OptimizeController.beforeLaunch(context, appId, container) { progress, label ->
-                setLoadingMessage(context.getString(R.string.main_downloading_entry, label))
-                setLoadingProgress(if (progress < 0) -1f else progress)
-            }
-        } else {
-            OptimizeController.resetTelemetry()
-        }
+        // Morpheus: the server-backed "Optimize" step is gone; launch with the container as configured.
+        OptimizeController.resetTelemetry()
 
         val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
         val isLocalSavesOnly = ContainerUtils.isLocalSavesOnly(context, appId)
