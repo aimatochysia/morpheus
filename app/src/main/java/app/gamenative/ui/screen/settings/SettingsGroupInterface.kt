@@ -439,12 +439,12 @@ fun SettingsGroupInterface(
                 PrefManager.showRecommendations = enabled
                 PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
                 if (PrefManager.usageAnalyticsEnabled) {
-                    com.posthog.PostHog.capture(
+                    app.morpheus.telemetry.PostHog.capture(
                         event = "\$set",
                         properties = mapOf("\$set" to mapOf("recommendation_enabled" to enabled)),
                     )
                     if (!enabled) {
-                        com.posthog.PostHog.capture("recommendation_disabled")
+                        app.morpheus.telemetry.PostHog.capture("recommendation_disabled")
                     }
                 }
             },

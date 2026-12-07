@@ -16,7 +16,7 @@ import app.gamenative.db.dao.GOGGameDao
 import app.gamenative.events.AndroidEvent
 import app.gamenative.utils.LaunchSkip
 import app.gamenative.utils.Net
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import com.winlator.container.Container
 import com.winlator.container.ContainerManager
 import com.winlator.core.FileUtils

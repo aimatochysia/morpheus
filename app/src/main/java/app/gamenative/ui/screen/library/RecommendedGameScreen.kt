@@ -61,7 +61,7 @@ import app.gamenative.PrefManager
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.utils.ConversionTracker
 import app.gamenative.data.gog.GogRecommendationsRepository
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 

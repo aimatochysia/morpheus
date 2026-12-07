@@ -21,7 +21,7 @@ import app.gamenative.powercontrol.metrics.ThermalHeadroom
 import com.winlator.container.Container
 import java.io.File
 import org.json.JSONObject
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import com.winlator.core.DXVKHelper
 import com.winlator.core.GPUHelper
 import com.winlator.core.GPUInformation

@@ -91,7 +91,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import com.winlator.container.ContainerData
 import com.winlator.core.GPUInformation
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import java.io.File
 import kotlin.text.Charsets
 import kotlinx.coroutines.CoroutineScope

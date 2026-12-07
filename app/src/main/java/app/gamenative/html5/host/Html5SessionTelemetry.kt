@@ -6,7 +6,7 @@ import androidx.webkit.WebViewCompat
 import app.gamenative.PrefManager
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.GameSessionId
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import com.winlator.container.Container
 
 // game_exited for webview sessions. like the wine event it always fires with the game identity and session

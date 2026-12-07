@@ -9,7 +9,7 @@ import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedAlertDialog
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 
 @Composable
 fun RecommendationDisclosureDialog(

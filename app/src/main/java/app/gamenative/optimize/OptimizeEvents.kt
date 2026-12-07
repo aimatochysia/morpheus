@@ -2,7 +2,7 @@ package app.gamenative.optimize
 
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

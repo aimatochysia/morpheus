@@ -36,7 +36,7 @@ import app.gamenative.ui.screen.library.components.LibraryCarouselPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.utils.ConversionTracker
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import android.os.SystemClock
 import kotlinx.coroutines.delay
 import java.util.EnumSet

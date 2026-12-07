@@ -41,7 +41,7 @@ import app.gamenative.ui.component.themedButtonFill
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.ConversionTracker
-import com.posthog.PostHog
+import app.morpheus.telemetry.PostHog
 import kotlinx.coroutines.launch
 
 @Composable
