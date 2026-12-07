@@ -1782,7 +1782,7 @@ internal fun AppScreenContent(
         GameOptionsPanel(
             isOpen = optionsMenuVisible,
             onDismiss = { optionsMenuVisible = false },
-            options = optionsMenu.toList(),
+            options = optionsMenu.filterNot { it.optionType in app.morpheus.RemovedFeatures.menuOptions },
             modifier = Modifier.align(Alignment.CenterEnd),
         )
 
