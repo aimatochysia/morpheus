@@ -1,7 +1,6 @@
 package app.gamenative.billing
 
 import android.content.Context
-import app.gamenative.BuildConfig
 import app.gamenative.R
 import app.gamenative.PrefManager
 import app.gamenative.api.AccountApi
@@ -15,10 +14,8 @@ object Membership {
 
     fun isPaidTier(tier: String?): Boolean = tier in PAID_TIERS
 
-    fun isMember(): Boolean =
-        BuildConfig.GOLD ||
-            isPaidTier(AccountApi.account.value?.tier) ||
-            PlayBilling.hasActivePlan.value
+    // Morpheus has no paid plans: nobody is a member and nobody is pitched one.
+    fun isMember(): Boolean = false
 
     fun pitchMessage(context: Context): String {
         val price = PlayBilling.cachedPlans.value.firstOrNull { it.tier == "basic" }?.price
@@ -32,18 +29,16 @@ object Membership {
     fun tierKnown(): Boolean = !PrefManager.gameNativeSignedIn.value || AccountApi.account.value != null
 
     /** The occasional membership pitch; the "ask for tip" switch turns only this off. */
-    fun canPitch(): Boolean = tierKnown() && !isMember() && !PrefManager.tipped
+    fun canPitch(): Boolean = false
 
     /** The account's tier, "none" when signed out, for noticing a plan change; null while the tier is not loaded. */
     fun planKey(): String? = if (tierKnown()) AccountApi.account.value?.tier ?: "none" else null
 
     /** Whether the free AI help game can be offered: signed out, or the account says it is unused. */
-    fun aiTrialOffered(): Boolean =
-        !isMember() && (!PrefManager.gameNativeSignedIn.value || AccountApi.account.value?.trialAvailable == true)
+    fun aiTrialOffered(): Boolean = false
 
     /** Whether the account is known to have used its free AI help game and has no plan; false while not loaded. */
-    fun aiTrialUsed(): Boolean =
-        PrefManager.gameNativeSignedIn.value && AccountApi.account.value?.trialAvailable == false && !isMember()
+    fun aiTrialUsed(): Boolean = false
 
     /** The AI help plan for analytics, from what is already loaded: "unknown" while the account is not. */
     fun aiPlan(): String {

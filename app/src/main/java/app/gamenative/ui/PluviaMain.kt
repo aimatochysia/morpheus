@@ -1513,6 +1513,7 @@ fun PluviaMain(
                             context = context,
                             downloadUrl = updateInfo.downloadUrl,
                             versionName = updateInfo.versionName,
+                            expectedSha256 = updateInfo.sha256,
                             onProgress = { progress ->
                                 viewModel.setLoadingDialogProgress(progress)
                             },

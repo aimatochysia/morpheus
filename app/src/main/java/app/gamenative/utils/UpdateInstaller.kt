@@ -6,57 +6,72 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
 import app.gamenative.BuildConfig
-import app.gamenative.service.SteamService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 
 object UpdateInstaller {
+    private val httpClient = okhttp3.OkHttpClient.Builder()
+        .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+
+    /**
+     * Downloads the release APK and installs it only if its SHA-256 matches [expectedSha256],
+     * which came from the minisign-verified release manifest.
+     */
     suspend fun downloadAndInstall(
         context: Context,
         downloadUrl: String,
         versionName: String,
+        expectedSha256: String,
         onProgress: (Float) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         try {
-            val apkFileName = "gamenative-v$versionName.apk"
-            val destFile = File(context.cacheDir, apkFileName)
+            if (expectedSha256.isBlank()) {
+                Timber.e("Update refused: no verified checksum")
+                return@withContext false
+            }
+            val destFile = File(context.cacheDir, "morpheus-v$versionName.apk")
+            Timber.i("Downloading update from $downloadUrl")
 
-            // Extract filename from URL for fetchFileWithFallback
-            // The URL should be like: https://downloads.gamenative.app/gamenative-v0.5.3.apk
-            val fileName = downloadUrl.substringAfterLast("https://downloads.gamenative.app/")
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            httpClient.newCall(okhttp3.Request.Builder().url(downloadUrl).build()).execute().use { response ->
+                if (!response.isSuccessful) {
+                    Timber.e("Update download failed: HTTP ${response.code}")
+                    return@withContext false
+                }
+                val body = response.body ?: return@withContext false
+                val total = body.contentLength()
+                var read = 0L
+                body.byteStream().use { input ->
+                    destFile.outputStream().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            output.write(buffer, 0, n)
+                            digest.update(buffer, 0, n)
+                            read += n
+                            if (total > 0) onProgress(read.toFloat() / total)
+                        }
+                    }
+                }
+            }
 
-            Timber.i("Downloading update: $fileName from URL: $downloadUrl")
-            Timber.i("Saving to: ${destFile.absolutePath}")
-
-            // Use the existing fetchFileWithFallback method which handles fallback URLs
-            SteamService.fetchFileWithFallback(
-                fileName = fileName,
-                dest = destFile,
-                context = context,
-                onProgress = onProgress
-            )
-
-            // Verify the file exists and has content
-            if (!destFile.exists()) {
-                Timber.e("Downloaded file does not exist: ${destFile.absolutePath}")
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                Timber.e("Update refused: checksum mismatch (expected $expectedSha256, got $actual)")
+                destFile.delete()
                 return@withContext false
             }
 
-            val fileSize = destFile.length()
-            if (fileSize == 0L) {
-                Timber.e("Downloaded file is empty: ${destFile.absolutePath}")
-                return@withContext false
-            }
-
-            Timber.i("Download complete: ${destFile.absolutePath}, size: $fileSize bytes")
-
-            // Install the APK
+            Timber.i("Download verified: ${destFile.absolutePath}, ${destFile.length()} bytes")
             withContext(Dispatchers.Main) {
                 installApk(context, destFile)
             }
-
             return@withContext true
         } catch (e: Exception) {
             Timber.e(e, "Error downloading/installing update")

@@ -77,8 +77,6 @@ android {
         buildConfigField("boolean", "GOLD", "false")
         fun secret(name: String) =
             project.findProperty(name) as String? ?: System.getenv(name) ?: ""
-
-        buildConfigField("String", "REVENUECAT_API_KEY", "\"${secret("REVENUECAT_API_KEY").ifEmpty { "goog_iCoffJTvTFYjqalcgCdtXDErPQa" }}\"")
         buildConfigField("String", "STEAMGRIDDB_API_KEY", "\"${secret("STEAMGRIDDB_API_KEY")}\"")
         buildConfigField("String", "CLOUD_PROJECT_NUMBER", "\"${secret("CLOUD_PROJECT_NUMBER")}\"")
         val iconValue = "@mipmap/ic_launcher"
@@ -431,7 +429,8 @@ dependencies {
 
     // Chrome Custom Tabs for GOG OAuth
     implementation("androidx.browser:browser:1.8.0")
-    implementation("com.revenuecat.purchases:purchases:10.15.1")
+    // Ed25519 and BLAKE2b for minisign verification of updates and runtime packs
+    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     // JavaSteam

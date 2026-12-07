@@ -31,4 +31,4 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile Kotlin and Java
-        run: ./gradlew --no-daemon --stacktrace :app:compileLegacyDebugKotlin :app:compileLegacyDebugJavaWithJavac
+        run: ./gradlew --no-daemon --stacktrace :app:compileLegacyDebugKotlin :app:compileLegacyDebugJavaWithJavac :app:testLegacyDebugUnitTest --tests "app.morpheus.*"
