@@ -5,7 +5,7 @@ import app.gamenative.powercontrol.profiles.CpuGovernor
 import app.gamenative.powercontrol.profiles.PerformancePreset
 import timber.log.Timber
 
-class NoOpPerformanceDriver : PerformanceDriver() {
+open class NoOpPerformanceDriver : PerformanceDriver() {
 
     companion object {
         private const val TAG = "NoOpPerformanceDriver"

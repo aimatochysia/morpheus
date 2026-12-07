@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.room)
 }
 
+val samsungSperfJar = file("src/main/lib/perfsdk-v1.0.0.jar")
 val keystorePropertiesFile = rootProject.file("app/keystores/keystore.properties")
 val keystoreProperties: Properties? = if (keystorePropertiesFile.exists()) {
     Properties().apply {
@@ -260,6 +261,9 @@ android {
 
     // Configure Assets to be used in different variants
     sourceSets {
+        getByName("main") {
+            java.srcDir(if (samsungSperfJar.exists()) "src/samsungSperf/java" else "src/noSamsungSperf/java")
+        }
         getByName("legacy") {
             java.srcDir("src/nonXr/java")
             assets {
@@ -536,8 +540,10 @@ dependencies {
 
     implementation("com.auth0.android:jwtdecode:2.0.2")
 
-    // Samsung Performance SDK
-    implementation(files("src/main/lib/perfsdk-v1.0.0.jar"))
+    // Samsung Performance SDK: proprietary, not in the repo. Used only when the jar is present.
+    if (samsungSperfJar.exists()) {
+        implementation(files(samsungSperfJar))
+    }
 
     "modernXrImplementation"("com.meta.horizon.platform.sdk:core-kotlin:0.2.2")
     "modernXrImplementation"("com.meta.horizon.platform.sdk:iap-kotlin:0.2.2")
