@@ -17,7 +17,7 @@ import java.io.IOException
 
 object DebugReportApi {
 
-    const val RELAY_BASE_URL = "https://relay.gamenative.app"
+    const val RELAY_BASE_URL = "https://relay.gamenative.invalid"
     const val OAUTH_START_URL = "$RELAY_BASE_URL/oauth/start"
 
     sealed class SubmitResult {

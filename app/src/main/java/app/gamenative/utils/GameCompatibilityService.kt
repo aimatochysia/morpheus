@@ -17,7 +17,7 @@ import timber.log.Timber
 
 /** Fetches per-game compatibility information from the GameNative API. */
 object GameCompatibilityService {
-    private const val API_BASE_URL = "https://api.gamenative.app/api/game-compat"
+    private const val API_BASE_URL = "https://api.gamenative.invalid/api/game-compat"
     private val httpClient = Net.http
 
     @Serializable
@@ -89,7 +89,7 @@ object GameCompatibilityService {
 
             PlayIntegrity.signingCertSha256?.let { requestBody.put("signingCertSha256", it) }
 
-            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.app")
+            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.invalid")
             if (attestation != null) {
                 requestBody.put("nonce", attestation.first)
                 requestBody.put("attestationChain", JSONArray(attestation.second))

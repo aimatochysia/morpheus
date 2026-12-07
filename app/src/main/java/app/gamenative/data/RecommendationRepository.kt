@@ -18,7 +18,7 @@ import timber.log.Timber
 
 object RecommendationRepository {
 
-    private const val API_URL = "https://api.gamenative.app/api/games/hero"
+    private const val API_URL = "https://api.gamenative.invalid/api/games/hero"
     private const val CACHE_TTL_MS = 24L * 60L * 60L * 1000L
 
     private const val MOCK_HERO_RESPONSE = false

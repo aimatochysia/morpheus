@@ -1065,7 +1065,7 @@ private suspend fun loadWineProtonManifest(
     onError: suspend (String) -> Unit
 ) {
     try {
-        val manifestUrl = "https://downloads.gamenative.app/component-manifest.json"
+        val manifestUrl = "https://downloads.gamenative.invalid/component-manifest.json"
         val request = Request.Builder()
             .url(manifestUrl)
             .build()

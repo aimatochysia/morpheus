@@ -28,8 +28,8 @@ object DeviceGameStatsService {
     // Hardcoded to production to match GameCompatibilityService (the "Compatible" badge source).
     // GameNativeApi.BASE_URL points at http://10.0.2.2:8787 in debug builds, which is unreachable
     // from a physical device.
-    private const val DEVICE_URL = "https://api.gamenative.app/api/device-game-stats"
-    private const val GPU_URL = "https://api.gamenative.app/api/gpu-game-stats"
+    private const val DEVICE_URL = "https://api.gamenative.invalid/api/device-game-stats"
+    private const val GPU_URL = "https://api.gamenative.invalid/api/gpu-game-stats"
 
     data class DeviceGameStats(
         val successfulRuns: Int,

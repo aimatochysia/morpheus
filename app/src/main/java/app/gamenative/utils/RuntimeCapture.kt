@@ -23,7 +23,7 @@ object RuntimeCapture {
 
     private const val TAG = "RuntimeCapture"
 
-    internal const val RECORDER_BASE_URL = "https://downloads.gamenative.app/runtime-recorders"
+    internal const val RECORDER_BASE_URL = "https://downloads.gamenative.invalid/runtime-recorders"
     internal const val MONO_RUNTIME = "mono-2.0-bdwgc.dll"
     internal const val DOTNET_RUNTIME = "coreclr.dll"
     internal const val MONO_RECORDER = "mono-profiler-gnmethods.dll"

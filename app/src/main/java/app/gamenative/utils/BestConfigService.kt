@@ -34,7 +34,7 @@ import timber.log.Timber
  * Service for fetching best configurations for games from GameNative API.
  */
 object BestConfigService {
-    private const val API_BASE_URL = "https://api.gamenative.app/api/best-config"
+    private const val API_BASE_URL = "https://api.gamenative.invalid/api/best-config"
     private val httpClient = Net.http
 
     // In-memory cache keyed by "${gameName}_${gpuName}"
@@ -136,7 +136,7 @@ object BestConfigService {
 
             PlayIntegrity.signingCertSha256?.let { requestBody.put("signingCertSha256", it) }
 
-            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.app")
+            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.invalid")
             if (attestation != null) {
                 requestBody.put("nonce", attestation.first)
                 requestBody.put("attestationChain", org.json.JSONArray(attestation.second))

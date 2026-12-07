@@ -72,7 +72,7 @@ object AccountApi {
 
     private var session = 0L
 
-    private fun url(path: String) = "https://api.gamenative.app$path"
+    private fun url(path: String) = "https://api.gamenative.invalid$path"
 
     private fun jsonBody(json: JSONObject) =
         json.toString().toRequestBody("application/json".toMediaType())

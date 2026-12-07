@@ -43,8 +43,8 @@ object ShaderCacheApi {
     const val MAX_CHECK_GAMES = 500
 
     private const val TAG = "ShaderCacheApi"
-    private const val BASE_URL = "https://api.gamenative.app/v1/shadercache"
-    private const val ATTESTATION_BASE_URL = "https://api.gamenative.app"
+    private const val BASE_URL = "https://api.gamenative.invalid/v1/shadercache"
+    private const val ATTESTATION_BASE_URL = "https://api.gamenative.invalid"
 
     private data class Raw(val code: Int, val body: String)
 

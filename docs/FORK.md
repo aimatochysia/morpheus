@@ -62,3 +62,12 @@ were not copied.
 | `snappy-java/upstream/android/snappy/third_party/googletest` | `18f8200e3079` | https://github.com/google/googletest.git |
 | `app/src/main/cpp/lsfg-vk-android/thirdparty/toml11/tests/extlib/doctest` | `ae7a13539fb7` | https://github.com/doctest/doctest.git |
 | `app/src/main/cpp/lsfg-vk-android/thirdparty/toml11/tests/extlib/json` | `8c391e04fe41` | https://github.com/nlohmann/json.git |
+
+## Network cut-off (done)
+
+Every `api.`, `downloads.`, `relay.` and `www.gamenative.app` URL in code and asset manifests
+now points at the matching `*.gamenative.invalid` host. `.invalid` never resolves (RFC 2606),
+so the app cannot reach GameNative's servers even through code that has not been removed yet.
+Features that depended on those servers (Optimize, AI support, best-config, compatibility
+stats, shader cache sharing, recommendations, runtime downloads) fail closed until they are
+deleted or pointed at Morpheus's own GitHub releases.

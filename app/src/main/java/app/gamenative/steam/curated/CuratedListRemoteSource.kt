@@ -20,7 +20,7 @@ internal object CuratedListRemoteSource {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val listUrl =
-        "https://downloads.gamenative.app/curated_lists/steam/four_three_games.json".toHttpUrl()
+        "https://downloads.gamenative.invalid/curated_lists/steam/four_three_games.json".toHttpUrl()
 
     @Serializable
     private data class ListDocument(

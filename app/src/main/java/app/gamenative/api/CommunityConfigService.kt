@@ -201,7 +201,7 @@ class CommunityConfigService internal constructor(
     private val requestThrottle: CommunityRequestThrottle = CommunityRequestThrottle(),
 ) {
     companion object {
-        private const val DEFAULT_BASE_URL = "https://api.gamenative.app"
+        private const val DEFAULT_BASE_URL = "https://api.gamenative.invalid"
         private const val MAX_RESPONSE_BYTES = 4L * 1024 * 1024
 
         val shared: CommunityConfigService by lazy { CommunityConfigService() }
