@@ -38,3 +38,27 @@ helpers from `downloads.gamenative.app`, and calls `api.gamenative.app` and
 `relay.gamenative.app` for accounts, the paid "Optimize" feature, AI support chat, shader
 caches and telemetry. Morpheus will host its own runtime packs (built from open sources)
 and remove the account, payment (RevenueCat), Optimize, AI support and telemetry code.
+
+## Vendored submodules
+
+Upstream pulled these in as git submodules, four of them from GameNative's GitHub organization.
+They are now plain source snapshots inside this repository, so the build no longer fetches
+anything from GameNative. Test-only datasets (pe-parse's corkami samples, toml11's docs theme)
+were not copied.
+
+| Path | Commit | Original source |
+|---|---|---|
+| `app/src/main/cpp/extras/adrenotools` | `8483dfdaa2ab` | https://github.com/Pipetto-crypto/libadrenotools.git |
+| `app/src/main/cpp/lsfg-vk-android` | `437208aad429` | https://github.com/GameNative/lsfg-vk-android.git |
+| `iq80-leveldb/upstream` | `5553a462991c` | https://github.com/GameNative/leveldb.git |
+| `snappy-java/upstream` | `c8845f200772` | https://github.com/GameNative/snappy-java.git |
+| `app/src/main/cpp/extras/adrenotools/lib/linkernsbypass` | `b10d48548d60` | https://github.com/Pipetto-crypto/liblinkernsbypass.git |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/dxbc` | `78ab59a8aaeb` | https://github.com/GameNative/dxbc.git |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/pe-parse` | `31ac59665036` | https://github.com/trailofbits/pe-parse |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/toml11` | `be08ba2be2a9` | https://github.com/ToruNiina/toml11 |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/volk` | `be3dbd49bf77` | https://github.com/zeux/volk |
+| `snappy-java/upstream/android/snappy` | `dc05e0264888` | https://github.com/google/snappy.git |
+| `snappy-java/upstream/android/snappy/third_party/benchmark` | `bf585a2789e3` | https://github.com/google/benchmark.git |
+| `snappy-java/upstream/android/snappy/third_party/googletest` | `18f8200e3079` | https://github.com/google/googletest.git |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/toml11/tests/extlib/doctest` | `ae7a13539fb7` | https://github.com/doctest/doctest.git |
+| `app/src/main/cpp/lsfg-vk-android/thirdparty/toml11/tests/extlib/json` | `8c391e04fe41` | https://github.com/nlohmann/json.git |

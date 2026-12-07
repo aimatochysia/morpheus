@@ -1,0 +1,17 @@
+# cmake files
+/build
+
+# cargo files
+/ui/target
+
+# ide/lsp files
+/.zed
+/.vscode
+/.clangd
+/.cache
+/.ccls
+
+build-android*
+
+# IntelliJ idea
+.idea
