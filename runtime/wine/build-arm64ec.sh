@@ -58,6 +58,7 @@ export PKG_CONFIG_SYSROOT_DIR="$root"
 export CPPFLAGS="-I$deps/include --sysroot=$TOOLCHAIN/../sysroot"
 export CFLAGS="-O2 -Wno-declaration-after-statement -Wno-implicit-function-declaration -Wno-int-conversion"
 export CXXFLAGS="$CFLAGS"
+export CROSSCFLAGS="-O2"   # PE side: no debug info (the default -g makes the package ~3x bigger)
 export LDFLAGS="-L$deps/lib -Wl,-rpath=$RUNTIME_PATH/lib -Wl,-z,max-page-size=16384"
 export FREETYPE_CFLAGS="-I$deps/include/freetype2"
 export PULSE_CFLAGS="-I$deps/include/pulse" PULSE_LIBS="-L$deps/lib/pulseaudio -L$deps/lib -lpulse"
@@ -79,6 +80,9 @@ mkdir -p build && cd build
   --without-xrandr --without-xrender --without-xshape --with-xshm --without-xxf86vm
 make -j"$(nproc)"
 make install -j"$(nproc)"
+# Strip what is left (unix .so files and loaders); keeps the download small.
+find "$install_dir" -type f \( -name '*.so' -o -path '*/bin/*' -o -path '*-unix/*' \) -print0 \
+  | xargs -0 -r "$TOOLCHAIN/llvm-strip" --strip-unneeded 2>/dev/null || true
 
 mkdir -p "$out"
 tar -C "$root/data/data/app.morpheus/files/imagefs" -cf - opt/wine usr/lib/libandroid-sysvshm.so \
