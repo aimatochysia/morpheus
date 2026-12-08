@@ -44,6 +44,9 @@ pkg_config_libdir = ['$deps/lib/pkgconfig', '$deps/share/pkgconfig']
 sys_root = '$root'
 
 [built-in options]
+# The wrapper fork targets Termux, whose clang defines __TERMUX__ (WSI, anon files, getrandom).
+c_args = ['-D__TERMUX__']
+cpp_args = ['-D__TERMUX__']
 c_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
 cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
 
