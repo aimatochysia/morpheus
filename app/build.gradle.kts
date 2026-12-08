@@ -44,9 +44,10 @@ android {
 
     // build libsnappyjava.so from source: the maven jar's prebuilt is 4 KB-aligned, 64-bit libs need 16 KB.
     // System.loadLibrary finds it because PluviaApp sets org.xerial.snappy.use.systemlib=true on device.
+    // All native libraries are built from source: src/main/cpp/CMakeLists.txt (see docs/NATIVE.md).
     externalNativeBuild {
         cmake {
-            path = file("../snappy-java/upstream/android/CMakeLists.txt")
+            path = file("src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
         }
     }
@@ -67,6 +68,12 @@ android {
         applicationId = "app.morpheus"
 
         minSdk = 26
+
+        externalNativeBuild {
+            cmake {
+                arguments += listOf("-DANDROID_STL=c++_shared")
+            }
+        }
 
         manifestPlaceholders["screenOrientation"] = "unspecified"
         buildConfigField("boolean", "XR_BUILD", "false")
@@ -369,54 +376,6 @@ android {
         dependsOn("verifyModernXrPayload")
     }
 
-
-    // externalNativeBuild {
-    //   cmake {
-    //       path = file("src/main/cpp/asurfacerenderer/CMakeLists.txt")
-    //   }
-    // }
-
-    // externalNativeBuild {
-    //    cmake {
-    //        path = file("src/main/cpp/evshim/CMakeLists.txt")
-    //    }
-    // }
-
-    // xconnectorpatch is shipped as a prebuilt jniLib because our APK packaging flow
-    // does not rebuild native libraries during release creation.
-    // externalNativeBuild {
-    //     cmake {
-    //         path = file("src/main/cpp/xconnectorpatch/CMakeLists.txt")
-    //         version = "3.22.1"
-    //     }
-    // }
-
-    // build extras needed in libwinlator_bionic.so
-    // externalNativeBuild {
-    //     cmake {
-    //         path = file("src/main/cpp/extras/CMakeLists.txt")   // the file shown above
-    //         version = "3.22.1"
-    //     }
-    // }
-
-    // cmake on release builds a proot that fails to process ld-2.31.so
-    // externalNativeBuild {
-    //     cmake {
-    //         path = file("src/main/cpp/CMakeLists.txt")
-    //         version = "3.22.1"
-    //     }
-    // }
-
-    // Meta Quest immersive launch mode's native OpenXR module. Same convention as the
-    // other native modules above: not part of the default build (native libs ship as
-    // prebuilt .so files in jniLibs/) — temporarily uncomment to build+test locally,
-    // then copy the resulting libxrimmersive.so into jniLibs/arm64-v8a/ and re-comment.
-    // externalNativeBuild {
-    //     cmake {
-    //         path = file("src/main/cpp/xrimmersive/CMakeLists.txt")
-    //         version = "3.22.1"
-    //     }
-    // }
 
     // (For now) Uncomment for LeakCanary to work.
     // configurations {
