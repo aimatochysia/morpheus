@@ -73,7 +73,7 @@ cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++', $extra_link]
 [host_machine]
 system = 'android'
 cpu_family = 'aarch64'
-cpu = 'armv8'
+cpu = 'aarch64'   # names the ICD file wrapper_icd.aarch64.json, which the app looks for
 endian = 'little'
 CROSS
 
