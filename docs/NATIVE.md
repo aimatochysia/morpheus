@@ -30,7 +30,7 @@ JNI signatures.
 |---|---|---|
 | `libvortekrenderer.so` | no source (closed, from Winlator 10) | Mali path uses the open Vulkan wrapper driver instead; Vortek option to be hidden |
 | `libgamenative_drm.so` | no source | Gamescope display mode; hide the option |
-| `libredirect*.so` | proprietary | write Morpheus's own path-redirect shim |
+| `libredirect*.so` | proprietary | likely not needed: Morpheus builds its own runtime packs, so they can be built for `/data/data/app.morpheus` directly (same length as `com.winlator`). The Android 15 exec workaround it also did is avoided by the targetSdk-28 legacy build |
 | `libsteambootstrap.so` | proprietary | open Steamworks emulation for offline play |
 | `libkgslshim.so` | proprietary | Adreno-only (Quest 3); drop |
 | `libgncounters.so` | source here, needs ARM libGPUCounters (MIT) | vendor libGPUCounters, then build (Mali GPU counters) |
