@@ -1,0 +1,66 @@
+# Builds the Linux userland ("imagefs") for Morpheus from Termux package sources, compiled for
+# Morpheus's own prefix /data/data/app.morpheus/files/imagefs/usr, so nothing needs a path
+# redirect at run time. Output is a workflow artifact only.
+name: Imagefs (Termux userland)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/imagefs.yml"
+      - "runtime/imagefs/**"
+
+permissions:
+  contents: read
+
+jobs:
+  userland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" /usr/local/lib/android
+          df -h /
+      - name: Fetch termux-packages
+        run: |
+          git clone --depth 1 https://github.com/termux/termux-packages.git
+          git -C termux-packages rev-parse HEAD | tee termux-packages-commit.txt
+      - name: Set the Morpheus prefix
+        run: bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
+      - name: Build packages
+        run: |
+          cd termux-packages
+          pkgs=$(grep -v '^#' ../morpheus/runtime/imagefs/packages.txt | xargs)
+          ./scripts/run-docker.sh ./build-package.sh -a aarch64 -o output $pkgs
+      - name: Assemble userland
+        run: |
+          mkdir -p root out
+          for d in termux-packages/output/*.deb; do
+            dpkg-deb -x "$d" root/
+          done
+          ls termux-packages/output > out/packages.txt
+          cp termux-packages-commit.txt out/
+          # Debs install under the full path; the app extracts imagefs at files/imagefs.
+          base=root/data/data/app.morpheus/files/imagefs
+          test -d "$base/usr" || { echo "::error::prefix is not files/imagefs/usr"; find root -maxdepth 6 -type d | head; exit 1; }
+          sudo apt-get install -y -qq zstd
+          tar -C "$base" -cf - usr | zstd -19 -T0 -o out/imagefs-userland-aarch64.tzst
+          du -sh "$base/usr" out/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imagefs-userland
+          path: |
+            out/
+            termux-packages/output/*.deb
+          retention-days: 30
