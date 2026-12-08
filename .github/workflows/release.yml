@@ -123,9 +123,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.ver.outputs.tag }}" dist/* \
-            --repo "${{ github.repository }}" \
-            --target "${{ github.sha }}" \
-            --title "Morpheus ${{ steps.ver.outputs.name }}" \
-            --generate-notes \
-            $(case "${{ steps.ver.outputs.name }}" in 0.*) echo --prerelease ;; esac)
+          tag="${{ steps.ver.outputs.tag }}"
+          pre=$(case "${{ steps.ver.outputs.name }}" in 0.*) echo --prerelease ;; esac)
+          # The release may already exist when it was created on GitHub to make the tag.
+          if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --repo "${{ github.repository }}" --clobber
+            [ -n "$pre" ] && gh release edit "$tag" --repo "${{ github.repository }}" --prerelease
+          else
+            gh release create "$tag" dist/* \
+              --repo "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "Morpheus ${{ steps.ver.outputs.name }}" \
+              --generate-notes $pre
+          fi
