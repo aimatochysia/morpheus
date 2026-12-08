@@ -47,7 +47,7 @@ sed -i 's|^\(\s*\)pthread_mutexattr_setrobust(&attr, PTHREAD_MUTEX_ROBUST);|#ifd
 
 # Host tools
 ./autogen.sh >/dev/null 2>&1 || autoreconf -if
-mkdir -p wine-tools && (cd wine-tools && ../configure -q --enable-win64 --without-x --without-gstreamer --without-vulkan --without-wayland --without-freetype && make -s -j"$(nproc)" __tooldeps__ nls/all)
+mkdir -p wine-tools && (cd wine-tools && ../configure -q --enable-win64 --without-x --without-gstreamer --without-vulkan --without-wayland && make -s -j"$(nproc)" __tooldeps__ nls/all)
 
 export CC="$TOOLCHAIN/$TARGET-clang" AS="$TOOLCHAIN/$TARGET-clang" CXX="$TOOLCHAIN/$TARGET-clang++"
 export AR="$TOOLCHAIN/llvm-ar" RANLIB="$TOOLCHAIN/llvm-ranlib" STRIP="$TOOLCHAIN/llvm-strip"
