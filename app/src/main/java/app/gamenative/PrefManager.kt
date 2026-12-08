@@ -129,6 +129,19 @@ object PrefManager {
         }
     }
 
+    /**
+     * Morpheus: a rejected sign-in drops only the tokens. The account ids stay, so installed
+     * games keep running offline until the user signs in again.
+     */
+    fun clearSteamTokens() {
+        scope.launch {
+            dataStore.edit { pref ->
+                pref.remove(ACCESS_TOKEN_ENC)
+                pref.remove(REFRESH_TOKEN_ENC)
+            }
+        }
+    }
+
     fun getBoolean(key: String, defaultValue: Boolean): Boolean =
         getPref(booleanPreferencesKey(key), defaultValue)
 
@@ -731,6 +744,24 @@ object PrefManager {
         get() = getPref(LOCAL_SAVES_ONLY, false)
         set(value) {
             setPref(LOCAL_SAVES_ONLY, value)
+        }
+
+    // Morpheus: app-wide "work offline". Steam is not contacted at start; games launch with the
+    // offline Steam config, so no relogin is needed and the PC's Steam session is never touched.
+    private val MORPHEUS_WORK_OFFLINE = booleanPreferencesKey("morpheus_work_offline")
+    var workOffline: Boolean
+        get() = getPref(MORPHEUS_WORK_OFFLINE, false)
+        set(value) {
+            setPref(MORPHEUS_WORK_OFFLINE, value)
+        }
+
+    // Morpheus: don't tell Steam which game is running here, so a game open on the PC is not
+    // kicked and the PC can't kick this one.
+    private val MORPHEUS_HIDE_PLAYING = booleanPreferencesKey("morpheus_hide_playing_from_steam")
+    var hidePlayingFromSteam: Boolean
+        get() = getPref(MORPHEUS_HIDE_PLAYING, true)
+        set(value) {
+            setPref(MORPHEUS_HIDE_PLAYING, value)
         }
 
     private val STEAM_OFFLINE_MODE = booleanPreferencesKey("steam_offline_mode")

@@ -64,6 +64,37 @@ fun SettingsGroupAccounts() {
             }
         }
 
+        var workOffline by rememberSaveable { mutableStateOf(PrefManager.workOffline) }
+        SettingsSwitch(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.morpheus_work_offline_title)) },
+            subtitle = { Text(stringResource(R.string.morpheus_work_offline_subtitle)) },
+            state = workOffline,
+            onCheckedChange = {
+                workOffline = it
+                PrefManager.workOffline = it
+                // Turning it on keeps the current connection (downloads may be running); the
+                // next app start skips Steam. Turning it off connects again right away.
+                if (!it && app.gamenative.utils.SteamUtils.hasStoredCredentials()) {
+                    context.startForegroundService(
+                        android.content.Intent(context, app.gamenative.service.SteamService::class.java),
+                    )
+                }
+            },
+        )
+
+        var hidePlaying by rememberSaveable { mutableStateOf(PrefManager.hidePlayingFromSteam) }
+        SettingsSwitch(
+            colors = settingsTileColors(),
+            title = { Text(stringResource(R.string.morpheus_hide_playing_title)) },
+            subtitle = { Text(stringResource(R.string.morpheus_hide_playing_subtitle)) },
+            state = hidePlaying,
+            onCheckedChange = {
+                hidePlaying = it
+                PrefManager.hidePlayingFromSteam = it
+            },
+        )
+
         var rockstarName by remember { mutableStateOf(RockstarAuthManager.nickname(context)) }
         SettingsMenuLink(
             colors = settingsTileColors(),

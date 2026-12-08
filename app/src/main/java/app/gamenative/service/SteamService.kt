@@ -3272,6 +3272,10 @@ class SteamService : Service(), IChallengeUrlChanged {
         }
 
         suspend fun notifyRunningProcesses(vararg gameProcesses: GameProcessInfo) = withContext(Dispatchers.IO) {
+            if (PrefManager.hidePlayingFromSteam || PrefManager.workOffline) {
+                Timber.d("Not reporting running games to Steam (Morpheus: hide playing from Steam)")
+                return@withContext
+            }
             instance?.let { steamInstance ->
                 if (isConnected) {
                     val currentUserSteamId = userSteamId
@@ -5113,7 +5117,7 @@ class SteamService : Service(), IChallengeUrlChanged {
 
             else -> {
                 if (shouldClearUserDataForLoggedOnFailure(callback.result)) {
-                    PrefManager.clearSteamSessionPreferences()
+                    PrefManager.clearSteamTokens()
                 }
 
                 _loginResult = LoginResult.Failed
@@ -5290,6 +5294,12 @@ class SteamService : Service(), IChallengeUrlChanged {
 
     private fun onPlayingSessionState(callback: PlayingSessionStateCallback) {
         Timber.d("onPlayingSessionState: blocked=${callback.isPlayingBlocked} remoteAppId=${callback.playingAppID}")
+        if (PrefManager.hidePlayingFromSteam && callback.isPlayingBlocked) {
+            // Morpheus: we never report a running game, so a game open on another device
+            // doesn't block a local launch. The local game runs on the offline Steam config.
+            _isPlayingBlocked.value = false
+            return
+        }
         _isPlayingBlocked.value = callback.isPlayingBlocked
 
         if (!callback.isPlayingBlocked) return

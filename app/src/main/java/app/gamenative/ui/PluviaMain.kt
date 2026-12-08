@@ -1009,6 +1009,7 @@ fun PluviaMain(
             // Only attempt reconnection if not already connected/connecting and not in offline mode
             val shouldAttemptReconnect = !state.isSteamConnected &&
                 !isConnecting &&
+                !PrefManager.workOffline &&
                 !SteamService.keepAlive
 
             if (shouldAttemptReconnect) {
@@ -2149,7 +2150,8 @@ fun PluviaMain(
 
             // Connection status banner (overlay) - dismissible so users can access navigation
             if (state.currentScreen != PluviaScreen.LoginUser && !connectionBannerDismissed && initialConnectDone && !state.isSteamConnected &&
-                SteamUtils.hasStoredCredentials() && PrefManager.enable_network_launcher_connectivity_notification) {
+                SteamUtils.hasStoredCredentials() && PrefManager.enable_network_launcher_connectivity_notification &&
+                !PrefManager.workOffline) {
                 Box(modifier = Modifier.zIndex(5f)) {
                     ConnectionStatusBanner(
                         connectionState = state.connectionState,
@@ -2174,6 +2176,7 @@ fun PluviaMain(
                     SteamService.isLoggedIn -> PluviaScreen.Home.route + "?offline=false"
                     // skip login screen if any service has stored credentials
                     SteamUtils.hasStoredCredentials() ||
+                        (PrefManager.workOffline && PrefManager.steamUserAccountId != 0) ||
                         GOGService.hasStoredCredentials(context) ||
                         EpicService.hasStoredCredentials(context) ||
                         AmazonService.hasStoredCredentials(context) ||
@@ -2560,7 +2563,8 @@ fun PluviaMain(
  * The library's offline flag follows the Steam logon at startup only. A launch also counts as
  * offline when the device has no internet now.
  */
-fun isLaunchOffline(isOffline: Boolean): Boolean = isOffline || !NetworkMonitor.hasInternet.value
+fun isLaunchOffline(isOffline: Boolean): Boolean =
+    isOffline || PrefManager.workOffline || !NetworkMonitor.hasInternet.value
 
 fun preLaunchApp(
     context: Context,
