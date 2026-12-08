@@ -18,9 +18,12 @@ git init -q mesa && git -C mesa remote add origin https://github.com/leegao/bion
 git -C mesa fetch -q --depth 1 origin "$WRAPPER_COMMIT" && git -C mesa checkout -q FETCH_HEAD
 git -C mesa rev-parse HEAD | tee "$out-commit.txt" || true
 
-# SPIRV-Tools from Khronos sources instead of the static libraries checked into the fork.
-git clone -q --depth 1 --branch vulkan-sdk-1.4.321.0 https://github.com/KhronosGroup/SPIRV-Tools.git
-git clone -q --depth 1 --branch vulkan-sdk-1.4.321.0 https://github.com/KhronosGroup/SPIRV-Headers.git SPIRV-Tools/external/spirv-headers
+# SPIRV-Tools built from source instead of the static libraries checked into the fork. The
+# wrapper needs leegao's SPIRV-Tools fork (Apache-2.0), which adds Mali passes such as
+# CreateMaliOptimizationBarrierPass; headers at the revision its DEPS names.
+fetch_at() { git init -q "$3" && git -C "$3" remote add origin "$1" && git -C "$3" fetch -q --depth 1 origin "$2" && git -C "$3" checkout -q FETCH_HEAD; }
+fetch_at https://github.com/leegao/SPIRV-Tools.git 20a5b4305f22d94f78281d7fd9a185ae89590d4f SPIRV-Tools
+fetch_at https://github.com/KhronosGroup/SPIRV-Headers.git 97e96f9e9defeb4bba3cfbd034dec516671dd7a3 SPIRV-Tools/external/spirv-headers
 cmake -S SPIRV-Tools -B spirv-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API -DANDROID_STL=c++_static \
