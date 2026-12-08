@@ -46,10 +46,12 @@ jobs:
           wine --version | tee wine-version.txt
       - name: Create the prefix
         run: |
+          mkdir -p c
           export WINEPREFIX="$PWD/c/.wine" WINEDLLOVERRIDES="mscoree,mshtml=" WINEDEBUG=-all
           xvfb-run -a wineboot -i || true
           wineserver -w
-          test -f "$WINEPREFIX/system.reg" && test -d "$WINEPREFIX/drive_c/windows/system32"
+          test -f "$WINEPREFIX/system.reg"
+          test -d "$WINEPREFIX/drive_c/windows/system32"
           # Device-side Wine must run its own update; host links mean nothing there.
           rm -f "$WINEPREFIX/.update-timestamp"
           rm -rf "$WINEPREFIX/dosdevices"
