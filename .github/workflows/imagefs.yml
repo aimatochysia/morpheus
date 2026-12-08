@@ -52,10 +52,13 @@ jobs:
       - name: Restore built packages
         uses: actions/cache/restore@v4
         with:
-          path: /data
-          key: termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}
+          # The builder skips packages already built into /data, so the .debs must be cached too.
+          path: |
+            /data
+            termux-packages/output
+          key: termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}
           restore-keys: |
-            termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-
+            termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-
       - name: Set the Morpheus prefix
         run: |
           bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
@@ -76,8 +79,11 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: /data
-          key: termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}-${{ github.run_id }}
+          # The builder skips packages already built into /data, so the .debs must be cached too.
+          path: |
+            /data
+            termux-packages/output
+          key: termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}-${{ github.run_id }}
       - name: Assemble userland
         run: |
           mkdir -p root out
