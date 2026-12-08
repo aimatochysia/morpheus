@@ -118,7 +118,9 @@ jobs:
         run: |
           sudo apt-get install -y -qq zstd p7zip-full unzip >/dev/null
           asset() { gh api "repos/$1/releases/$2" --jq ".assets[] | select(.name|test(\"$3\")) | .browser_download_url" | head -1; }
-          gbe=$(asset Detanup01/gbe_fork "tags/$GBE_TAG" '^emu-win-release\\.7z$'); echo "gbe: $gbe"
+          gh api "repos/Detanup01/gbe_fork/releases/tags/$GBE_TAG" --jq '.assets[].name'
+          gh api "repos/atom0s/Steamless/releases/latest" --jq '.tag_name, .assets[].name'
+          gbe=$(asset Detanup01/gbe_fork "tags/$GBE_TAG" '(?i)win.*release.*\\.(7z|zip)$'); echo "gbe: $gbe"
           curl -fsSL -o gbe.7z "$gbe"
           sl=$(asset atom0s/Steamless latest '\\.zip$'); echo "steamless: $sl"
           curl -fsSL -o steamless.zip "$sl"
