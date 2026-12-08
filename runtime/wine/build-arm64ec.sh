@@ -49,6 +49,7 @@ mkdir -p wine-tools && (cd wine-tools && ../configure -q --enable-win64 --withou
 export CC="$TOOLCHAIN/$TARGET-clang" AS="$TOOLCHAIN/$TARGET-clang" CXX="$TOOLCHAIN/$TARGET-clang++"
 export AR="$TOOLCHAIN/llvm-ar" RANLIB="$TOOLCHAIN/llvm-ranlib" STRIP="$TOOLCHAIN/llvm-strip"
 export DLLTOOL="$LLVM_MINGW/bin/llvm-dlltool"
+export PKG_CONFIG=/usr/bin/pkg-config
 export PKG_CONFIG_LIBDIR="$deps/lib/pkgconfig:$deps/share/pkgconfig"
 export PKG_CONFIG_SYSROOT_DIR="$root"
 export CPPFLAGS="-I$deps/include --sysroot=$TOOLCHAIN/../sysroot"
