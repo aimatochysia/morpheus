@@ -45,7 +45,10 @@ jobs:
       # Built packages live in /data (prefix and .built-packages list) when the builder runs
       # with -m; keeping it makes later runs rebuild only what changed.
       - name: Prepare /data for the builder
-        run: sudo mkdir -p /data && sudo chown "$(id -u):$(id -g)" /data
+        run: |
+          # run-docker.sh -m bind-mounts both; a missing host dir would be created root-owned.
+          sudo mkdir -p /data && sudo chown "$(id -u):$(id -g)" /data
+          mkdir -p "$HOME/.termux-build"
       - name: Restore built packages
         uses: actions/cache/restore@v4
         with:
