@@ -20,7 +20,7 @@ permissions:
 
 env:
   # Userland build to use; update when the userland changes (the wrapper needs one with libdrm).
-  USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48022909978' }}
+  USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48042918844' }}
 
 jobs:
   wine:
