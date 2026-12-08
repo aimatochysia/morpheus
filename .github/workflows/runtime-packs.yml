@@ -141,8 +141,10 @@ jobs:
             if [ -n "$src" ]; then cp "$src" emu/"$steam/$f"; else echo "::warning::$f not in gbe_fork release"; fi
           done
           if [ -d "$exp/extra_dlls" ]; then cp -r "$exp/extra_dlls" emu/"$steam/"; fi
-          gi=$(find gbe -iname 'generate_interfaces*x64*.exe' | head -1); test -n "$gi"
-          cp "$gi" extras/generate_interfaces_file.exe
+          ls -la "$exp"; find gbe -iname '*.exe' -o -iname '*interfaces*' | sort
+          gi=$(find gbe -iname 'generate_interfaces*.exe' | sort | tail -1)
+          if [ -n "$gi" ]; then cp "$gi" extras/generate_interfaces_file.exe
+          else echo "::warning::generate_interfaces is not in this gbe_fork release"; fi
           cp -r steamless/*/. extras/Steamless/ 2>/dev/null || cp -r steamless/. extras/Steamless/
           test -f extras/Steamless/Steamless.CLI.exe
           cp wine-mono.msi "extras/opt/mono-gecko-offline/wine-mono-$WINE_MONO-x86.msi"
