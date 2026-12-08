@@ -42,6 +42,9 @@ for p in $patches; do
 done
 printf '%s\n' "${skipped[@]}" > "$out/skipped-patches.txt" || true
 
+# Bionic has no robust mutexes; winepulse only uses them as a hint.
+sed -i 's|^\(\s*\)pthread_mutexattr_setrobust(&attr, PTHREAD_MUTEX_ROBUST);|#ifdef PTHREAD_MUTEX_ROBUST\n\1pthread_mutexattr_setrobust(\&attr, PTHREAD_MUTEX_ROBUST);\n#endif|' dlls/winepulse.drv/pulse.c
+
 # Host tools
 ./autogen.sh >/dev/null 2>&1 || autoreconf -if
 mkdir -p wine-tools && (cd wine-tools && ../configure -q --enable-win64 --without-x --without-gstreamer --without-vulkan --without-wayland --without-freetype && make -s -j"$(nproc)" __tooldeps__ nls/all)
