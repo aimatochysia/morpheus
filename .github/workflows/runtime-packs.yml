@@ -82,11 +82,21 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq minisign
           umask 077
-          printf '%s\n' "$MINISIGN_SECRET_KEY" > "$RUNNER_TEMP/minisign.key"
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_SECRET_KEY" | tr -d '\r' > "$key"
+          # Accept the .key file as is, base64 of it, or only its key line.
+          if ! grep -q '^untrusted comment:' "$key"; then
+            if base64 -d "$key" 2>/dev/null | grep -q '^untrusted comment:'; then
+              base64 -d "$key" > "$key.dec" && mv "$key.dec" "$key"
+            else
+              { echo "untrusted comment: minisign encrypted secret key"; grep -v '^[[:space:]]*$' "$key"; } > "$key.fix" && mv "$key.fix" "$key"
+            fi
+          fi
+          echo "secret key file: $(wc -l < "$key") lines; key line starts $(sed -n 2p "$key" | cut -c1-6)"
           for f in packs/*.tzst; do
-            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$RUNNER_TEMP/minisign.key" -m "$f" -t "morpheus runtime $(basename "$f")"
+            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$f" -t "morpheus runtime $(basename "$f")"
           done
-          rm -f "$RUNNER_TEMP/minisign.key"
+          rm -f "$key"
           pub=$(grep -o 'MINISIGN_PUBLIC_KEY = "[^"]*"' app/src/main/java/app/morpheus/update/ReleaseConfig.kt | cut -d'"' -f2)
           for f in packs/*.tzst; do minisign -V -P "$pub" -m "$f"; done
           (cd packs && sha256sum *.tzst > SHA256SUMS && ls -l)
