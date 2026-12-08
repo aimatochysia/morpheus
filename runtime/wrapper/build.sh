@@ -13,7 +13,9 @@ TC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
 API=28
 work="$PWD/wrapper-work"; mkdir -p "$work"; cd "$work"
 
-git clone -q --depth 1 --branch wrapper https://github.com/leegao/bionic-vulkan-wrapper.git mesa
+WRAPPER_COMMIT=3abf48704a4d9303967a0811c0dc8ff8567d613b   # branch "wrapper", pinned 2026-12-08
+git init -q mesa && git -C mesa remote add origin https://github.com/leegao/bionic-vulkan-wrapper.git
+git -C mesa fetch -q --depth 1 origin "$WRAPPER_COMMIT" && git -C mesa checkout -q FETCH_HEAD
 git -C mesa rev-parse HEAD | tee "$out-commit.txt" || true
 
 # SPIRV-Tools from Khronos sources instead of the static libraries checked into the fork.
@@ -45,7 +47,8 @@ sys_root = '$root'
 
 [built-in options]
 # The wrapper fork targets Termux, whose clang defines __TERMUX__ (WSI, anon files, getrandom).
-c_args = ['-D__TERMUX__']
+# Termux's headers pull in fcntl.h where the NDK's do not (wrapper_device_memory.c and others).
+c_args = ['-D__TERMUX__', '-include', 'fcntl.h']
 cpp_args = ['-D__TERMUX__']
 c_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
 cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
