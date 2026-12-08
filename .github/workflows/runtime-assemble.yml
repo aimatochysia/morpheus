@@ -28,6 +28,7 @@ env:
 
 jobs:
   prefix:
+    timeout-minutes: 30
     # A fresh Wine prefix made by x86_64 Wine of the same major version. On the device, Wine 11.3
     # sees no .update-timestamp and runs its own prefix update, replacing the DLLs with its own.
     runs-on: ubuntu-24.04
@@ -48,8 +49,9 @@ jobs:
         run: |
           mkdir -p c
           export WINEPREFIX="$PWD/c/.wine" WINEDLLOVERRIDES="mscoree,mshtml=" WINEDEBUG=-all
-          xvfb-run -a wineboot -i || true
-          wineserver -w
+          # Keep the X server up until every Wine process has exited, and never wait forever.
+          timeout 900 xvfb-run -a sh -c 'wineboot -i; timeout 300 wineserver -w' || echo "::warning::wineboot timed out"
+          wineserver -k || true
           test -f "$WINEPREFIX/system.reg"
           test -d "$WINEPREFIX/drive_c/windows/system32"
           # Device-side Wine must run its own update; host links mean nothing there.
