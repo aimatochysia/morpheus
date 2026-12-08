@@ -136,16 +136,19 @@ jobs:
           exp=$(dirname "$(find gbe -path '*steamclient_experimental*' -name steamclient_loader_x64.exe | head -1)")
           test -d "$exp"
           mkdir -p emu/"$steam" extras/opt/mono-gecko-offline extras/Steamless out
-          for f in steamclient.dll steamclient64.dll steamclient_loader_x32.exe steamclient_loader_x64.exe GameOverlayRenderer.dll GameOverlayRenderer64.dll; do
+          # The app names the 32-bit loader steamclient_loader_x32.exe.
+          cp "$exp/steamclient_loader_x86.exe" emu/"$steam/steamclient_loader_x32.exe"
+          for f in steamclient.dll steamclient64.dll steamclient_loader_x64.exe GameOverlayRenderer.dll GameOverlayRenderer64.dll; do
             src=$(find "$exp" -iname "$f" | head -1)
             if [ -n "$src" ]; then cp "$src" emu/"$steam/$f"; else echo "::warning::$f not in gbe_fork release"; fi
           done
           if [ -d "$exp/extra_dlls" ]; then cp -r "$exp/extra_dlls" emu/"$steam/"; fi
           ls -la "$exp"; find gbe -iname '*.exe' -o -iname '*interfaces*' | sort
-          gi=$(find gbe -iname 'generate_interfaces*.exe' | sort | tail -1)
+          gi=$(find gbe -iname 'generate_interfaces_x64.exe' | head -1)
           if [ -n "$gi" ]; then cp "$gi" extras/generate_interfaces_file.exe
           else echo "::warning::generate_interfaces is not in this gbe_fork release"; fi
-          cp -r steamless/*/. extras/Steamless/ 2>/dev/null || cp -r steamless/. extras/Steamless/
+          sldir=$(dirname "$(find steamless -name Steamless.CLI.exe | head -1)")
+          cp -r "$sldir"/. extras/Steamless/
           test -f extras/Steamless/Steamless.CLI.exe
           cp wine-mono.msi "extras/opt/mono-gecko-offline/wine-mono-$WINE_MONO-x86.msi"
           find emu extras -type f | sort
