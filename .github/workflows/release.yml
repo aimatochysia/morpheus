@@ -30,6 +30,7 @@ jobs:
           echo "name=$v" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          # Versions before 1.0.0 are published as pre-releases.
 
       # This repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
       - name: Check out (SHA-256 repository)
@@ -126,4 +127,5 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "Morpheus ${{ steps.ver.outputs.name }}" \
-            --generate-notes
+            --generate-notes \
+            $(case "${{ steps.ver.outputs.name }}" in 0.*) echo --prerelease ;; esac)

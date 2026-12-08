@@ -1,5 +1,5 @@
 # Publishes the signed runtime files as the GitHub pre-release "runtime-1" (no app, no version tag).
-# Manual only: run it from the Actions tab, with the run ids of green runtime builds.
+# Runs from the Actions tab with chosen run ids, or when the tag runtime-1 is pushed (pinned ids below).
 name: Runtime publish
 
 on:
@@ -14,6 +14,8 @@ on:
       wrapper_run_id:
         description: "Wine and wrapper run id (artifact wrapper)"
         required: true
+  push:
+    tags: ["runtime-1"]
 
 permissions:
   contents: write
@@ -25,24 +27,27 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: runtime-1
+      PACKS_RUN_ID: ${{ inputs.packs_run_id || '48079183638' }}
+      ASSEMBLED_RUN_ID: ${{ inputs.assembled_run_id || '48078448605' }}
+      WRAPPER_RUN_ID: ${{ inputs.wrapper_run_id || '48074793749' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: runtime-packs
           path: files
-          run-id: ${{ inputs.packs_run_id }}
+          run-id: ${{ env.PACKS_RUN_ID }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: runtime-assembled
           path: assembled
-          run-id: ${{ inputs.assembled_run_id }}
+          run-id: ${{ env.ASSEMBLED_RUN_ID }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           name: wrapper
           path: wrapper
-          run-id: ${{ inputs.wrapper_run_id }}
+          run-id: ${{ env.WRAPPER_RUN_ID }}
           github-token: ${{ github.token }}
       - name: Collect and check signatures
         env:
