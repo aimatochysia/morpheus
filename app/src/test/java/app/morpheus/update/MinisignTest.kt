@@ -31,5 +31,12 @@ class MinisignTest {
         assertFalse(Minisign.verify(other, data, sig))
     }
 
+    @Test fun fileVerifiesInAStream() {
+        val f = java.io.File.createTempFile("minisign", ".json").apply { writeBytes(data); deleteOnExit() }
+        assertTrue(Minisign.verifyFile(key, f, sig))
+        f.appendBytes(byteArrayOf(0))
+        assertFalse(Minisign.verifyFile(key, f, sig))
+    }
+
     @Test fun emptyKeyIsRejected() = assertNull(Minisign.parsePublicKey(""))
 }

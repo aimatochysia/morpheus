@@ -2435,27 +2435,37 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
         }
 
+        /**
+         * Downloads a runtime pack from Morpheus's own runtime release and checks its minisign
+         * signature before it is moved to [dest]. Nothing is downloaded from GameNative's servers.
+         */
         suspend fun fetchFileWithFallback(
             fileName: String,
             dest: File,
             context: Context,
             onProgress: (Float) -> Unit,
         ) = withContext(Dispatchers.IO) {
-            val primaryUrl = "https://downloads.gamenative.invalid/$fileName"
-            val fallbackUrl = "https://pub-9fcd5294bd0d4b85a9d73615bf98f3b5.r2.dev/$fileName"
+            val url = app.morpheus.update.ReleaseConfig.runtimeDownload(fileName)
+            val unverified = File(dest.absolutePath + ".unverified")
             try {
-                fetchFile(primaryUrl, dest, onProgress)
-            } catch (e: Exception) {
-                Timber.w(e, "Primary download failed; retrying with fallback URL")
-                try {
-                    fetchFile(fallbackUrl, dest, onProgress)
-                } catch (e2: Exception) {
-                    dest.delete()
-                    throw IOException(
-                        "Failed to download $fileName. Please check your network connection or try a VPN.",
-                        e2,
-                    )
+                val signature = SteamUtils.http.newCall(Request.Builder().url("$url.minisig").build()).execute().use { rsp ->
+                    check(rsp.isSuccessful) { "HTTP ${rsp.code} for $fileName.minisig" }
+                    rsp.body?.string() ?: error("empty signature")
                 }
+                fetchFile(url, unverified, onProgress)
+                val key = app.morpheus.update.Minisign.parsePublicKey(app.morpheus.update.ReleaseConfig.MINISIGN_PUBLIC_KEY)
+                    ?: error("no runtime signing key built in")
+                check(app.morpheus.update.Minisign.verifyFile(key, unverified, signature)) {
+                    "$fileName is not signed by the Morpheus key"
+                }
+                if (!unverified.renameTo(dest)) {
+                    unverified.copyTo(dest, overwrite = true)
+                }
+            } catch (e: Exception) {
+                dest.delete()
+                throw IOException("Failed to download $fileName: ${e.message}", e)
+            } finally {
+                unverified.delete()
             }
         }
 
