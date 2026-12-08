@@ -31,18 +31,23 @@ Nothing is published yet: hael asked for no releases until the app is fully usab
 
 ## Build status (2026-12-08)
 
-| Pack | Workflow | State |
+| Pack (release asset) | Workflow | State |
 |---|---|---|
 | Termux userland (`usr/`) | `imagefs.yml` | built, about 1.2 h cold, cached afterwards |
-| Wine 11.3 arm64ec | `wine-wrapper.yml`, source on branch `wine-11.3-bionic` | built |
-| Vulkan wrapper (Mali) | `wine-wrapper.yml` (`runtime/wrapper/build.sh`) | built; links leegao's SPIRV-Tools fork and libadrenotools |
-| DXVK 2.7.1, Box64 0.3.8 | `runtime-packs.yml` | built and signed |
-| `imagefs_bionic.txz`, `wine-11.3-arm64ec.wcp` | `runtime-assemble.yml` (`runtime/assemble/assemble.sh`) | built and signed; the default prefix comes from x86_64 WineHQ 11.3 and the device-side Wine updates it on first start |
+| Wine 11.3 arm64ec | `wine-wrapper.yml`, source on branch `wine-11.3-bionic` | built, 98 MB |
+| `graphics_driver--wrapper-morpheus.tzst` (Mali Vulkan wrapper) | `wine-wrapper.yml` | built; links leegao's SPIRV-Tools fork and libadrenotools; has its own BCn decoding |
+| `imagefs_bionic.txz`, `wine-11.3-arm64ec.wcp` | `runtime-assemble.yml` | built and signed; the default prefix comes from x86_64 WineHQ 11.3 and the device-side Wine updates it on first start |
+| `dxwrapper--dxvk-2.7.1.tzst` | `runtime-packs.yml` | built and signed |
+| `box86_64--box64-0.4.2-bionic.tzst`, `wowbox64--wowbox64-0.4.2.tzst` | `runtime-packs.yml` | built and signed |
+| `fexcore--fexcore-2612.tzst` (libarm64ecfex.dll, libwow64fex.dll) | `runtime-packs.yml` | built and signed |
+| `container_files--container_pattern_common_morpheus1.tzst` | `runtime-packs.yml` | our own `winhandler.exe` and `wfm.exe` (runtime/winhandler) |
+| `steam-emu-gbe-2026_09_27.tzst` | `runtime-packs.yml` | gbe_fork ColdClient release, repacked |
+| `container_files--extras.tzst` | `runtime-packs.yml` | gbe_fork generate_interfaces, Steamless 3.1.0.5, Wine Mono 11.0.0 |
 
-Still missing before a first device test: `extras.tzst`, `container_pattern_common`,
-`wincomponents/*`, the bcn layer, the app pointing its default Wine at
-`wine-11.3-arm64ec-1` and installing the `.wcp` before the first container is made, and
-Steam client support for Steam games (the GameNative `lsteamclient` packs are not carried over).
+Not built yet: `wincomponents/*` (vcrun, d3dx and other Microsoft redistributables; these
+should be downloaded from Microsoft on the device, not re-hosted), `extra_libs` and
+`zink_dlls` (the app skips them when absent), the real Steam client path (`steamhost`).
+Untested on a device: everything above.
 
 Vortek: only its Wine-side client is open source ([brunodev85/vortek](https://github.com/brunodev85/vortek), LGPL-2.1); the app-side `libvortekrenderer.so` is not, so Vortek stays out.
 
