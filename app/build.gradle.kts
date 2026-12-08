@@ -63,7 +63,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.gamenative"
+        // Same length as "com.winlator", which older guest binaries hardcode in paths.
+        applicationId = "app.morpheus"
 
         minSdk = 26
 
@@ -71,8 +72,9 @@ android {
         buildConfigField("boolean", "XR_BUILD", "false")
         buildConfigField("boolean", "MODERN_XR", "false")
 
-        versionCode = 29
-        versionName = "1.4.2"
+        // Release builds pass these from the tag (see .github/workflows/release.yml).
+        versionCode = (project.findProperty("morpheusVersionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("morpheusVersionName") as String?) ?: "0.1.0-dev"
 
         buildConfigField("boolean", "GOLD", "false")
         fun secret(name: String) =

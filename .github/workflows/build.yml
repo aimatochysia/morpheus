@@ -33,5 +33,5 @@ jobs:
       # The secrets Gradle plugin requires local.properties; CI uses no secrets.
       - name: Empty local.properties
         run: touch local.properties
-      - name: Compile Kotlin and Java
-        run: ./gradlew --no-daemon --stacktrace :app:compileLegacyDebugKotlin :app:compileLegacyDebugJavaWithJavac :app:testLegacyDebugUnitTest --tests "app.morpheus.*"
+      - name: Compile, test and package (debug APK)
+        run: ./gradlew --no-daemon --stacktrace :app:compileLegacyDebugKotlin :app:compileLegacyDebugJavaWithJavac :app:testLegacyDebugUnitTest --tests "app.morpheus.*" :app:assembleLegacyDebug
