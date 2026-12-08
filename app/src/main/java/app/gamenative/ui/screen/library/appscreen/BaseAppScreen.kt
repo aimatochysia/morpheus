@@ -1534,7 +1534,7 @@ abstract class BaseAppScreen {
                 val gpuName = withContext(Dispatchers.IO) {
                     runCatching { GPUInformation.getRenderer(context) }.getOrNull().orEmpty().trim()
                 }
-                val results = if (gpuName.isEmpty()) null else GameCompatibilityService.fetchCompatibility(listOf(gameName), gpuName)
+                val results = if (gpuName.isEmpty() || app.morpheus.RemovedFeatures.COMMUNITY_COMPATIBILITY) null else GameCompatibilityService.fetchCompatibility(listOf(gameName), gpuName)
                 if (results == null) {
                     communityCompatibilityError = true
                 } else {

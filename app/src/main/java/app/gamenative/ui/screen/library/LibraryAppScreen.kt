@@ -1854,15 +1854,17 @@ private fun AppDetailsColumn(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        CommunityCompatibilitySection(
-            gameKey = displayInfo.appId.toString(),
-            summary = communityCompatibility.summary,
-            loading = communityCompatibility.loading,
-            loadError = communityCompatibility.loadError,
-            onRetry = communityCompatibility.onRetry,
-            onViewReports = communityCompatibility.onViewReports,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        if (!app.morpheus.RemovedFeatures.COMMUNITY_COMPATIBILITY) {
+            CommunityCompatibilitySection(
+                gameKey = displayInfo.appId.toString(),
+                summary = communityCompatibility.summary,
+                loading = communityCompatibility.loading,
+                loadError = communityCompatibility.loadError,
+                onRetry = communityCompatibility.onRetry,
+                onViewReports = communityCompatibility.onViewReports,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         if (displayInfo.storeDetails.hasOverview) {
             StoreDetailsSection(
