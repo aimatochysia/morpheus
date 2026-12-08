@@ -36,7 +36,9 @@ jobs:
           git clone --depth 1 https://github.com/termux/termux-packages.git
           git -C termux-packages rev-parse HEAD | tee termux-packages-commit.txt
       - name: Set the Morpheus prefix
-        run: bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
+        run: |
+          bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
+          python3 morpheus/runtime/imagefs/patch-recipes.py termux-packages
       - name: Build packages
         run: |
           cd termux-packages
