@@ -23,7 +23,7 @@ export PATH="$LLVM_MINGW/bin:$PATH"
 
 cd "$src"
 # Android support files and patches (the pinned tree ships the same android/ folder)
-[ -d "$src/android" ] || cp -r "$here/android" "$src/android"
+mkdir -p "$src/android" && cp -r "$here/android/." "$src/android/"   # our copy wins (Morpheus paths)
 "$here/android/android_sysvshm/build-aarch64.sh" >/dev/null 2>&1 || true
 "$TOOLCHAIN/$TARGET-clang" -Wall -std=gnu99 -shared -fPIC -I"$here/android/android_sysvshm" \
   -Wl,-z,max-page-size=16384 \
