@@ -41,7 +41,14 @@ jobs:
         run: |
           cd termux-packages
           pkgs=$(grep -v '^#' ../morpheus/runtime/imagefs/packages.txt | xargs)
-          ./scripts/run-docker.sh ./build-package.sh -a aarch64 -o output $pkgs
+          # Source downloads (codeberg, sourceforge...) fail now and then; finished packages are
+          # kept in the builder container, so a retry continues where it stopped.
+          for attempt in 1 2 3; do
+            ./scripts/run-docker.sh ./build-package.sh -a aarch64 -o output $pkgs && exit 0
+            echo "::warning::build attempt $attempt failed, retrying"
+            sleep 60
+          done
+          exit 1
       - name: Assemble userland
         run: |
           mkdir -p root out
@@ -49,6 +56,7 @@ jobs:
             dpkg-deb -x "$d" root/
           done
           ls termux-packages/output > out/packages.txt
+          tar -C termux-packages/output -cf out/debs.tar .
           cp termux-packages-commit.txt out/
           # Debs install under the full path; the app extracts imagefs at files/imagefs.
           base=root/data/data/app.morpheus/files/imagefs
@@ -60,7 +68,5 @@ jobs:
         if: always()
         with:
           name: imagefs-userland
-          path: |
-            out/
-            termux-packages/output/*.deb
+          path: out/
           retention-days: 30
