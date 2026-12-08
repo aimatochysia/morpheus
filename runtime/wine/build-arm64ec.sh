@@ -12,7 +12,7 @@
 # Needs ANDROID_NDK and LLVM_MINGW (bylaws/llvm-mingw with arm64ec) in the environment.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-src="$(realpath "$1")"; root="$(realpath "$2")"; out="$(realpath -m "$3")"
+src="$(realpath "$1")"; root="$(realpath "$2")"; out="$(realpath -m "$3")"; mkdir -p "$out"
 
 RUNTIME_PATH=/data/data/app.morpheus/files/imagefs/usr
 deps="$root$RUNTIME_PATH"
@@ -30,10 +30,17 @@ cp -r "$here/android" "$src/android"
   -o "$deps/lib/libandroid-sysvshm.so" "$here/android/android_sysvshm/android_sysvshm.c"
 
 patches=$(sed -n '/PATCHES=(/,/^    )/p' "$here/build-scripts/build-step-arm64ec.sh" | grep -oE '^\s+"[^"]+\.patch"' | tr -d ' "')
+skipped=()
 for p in $patches; do
-  echo "patch: $p"
-  git apply "android/patches/$p"
+  if git apply --check "android/patches/$p" 2>/dev/null; then
+    git apply "android/patches/$p"; echo "patch applied: $p"
+  elif git apply --3way "android/patches/$p" 2>/dev/null; then
+    echo "patch applied (3-way): $p"
+  else
+    echo "::warning::patch does not apply to this Wine, skipped: $p"; skipped+=("$p")
+  fi
 done
+printf '%s\n' "${skipped[@]}" > "$out/skipped-patches.txt" || true
 
 # Host tools
 ./autogen.sh >/dev/null 2>&1 || autoreconf -if
