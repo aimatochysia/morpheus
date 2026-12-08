@@ -11,6 +11,7 @@ prefix=/data/data/app.morpheus/files/imagefs/usr
 deps="$root$prefix"
 TC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
 API=28
+repo="$(realpath "$(dirname "$0")/../..")"
 work="$PWD/wrapper-work"; mkdir -p "$work"; cd "$work"
 
 WRAPPER_COMMIT=3abf48704a4d9303967a0811c0dc8ff8567d613b   # branch "wrapper", pinned 2026-12-08
@@ -36,6 +37,18 @@ cp spirv-build/source/libSPIRV-Tools.a spirv-build/source/opt/libSPIRV-Tools-opt
 # The fork includes <spirv-tools/spirv-tools/optimizer.hpp>, i.e. the whole include/ dir as spirv-tools/.
 cp -r SPIRV-Tools/include "$wl/include/spirv-tools"
 
+# The wrapper links libadrenotools (to load custom Adreno drivers when ADRENOTOOLS_* is set; unused
+# on Mali) and Termux's libandroid-shmem. Termux links these implicitly; the NDK does not.
+cmake -S "$repo/app/src/main/cpp/extras/adrenotools" -B adreno-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API -DANDROID_STL=c++_static
+cmake --build adreno-build --target adrenotools linkernsbypass
+mkdir -p extralib
+find adreno-build -name 'libadrenotools.a' -o -name 'liblinkernsbypass.a' | xargs -I{} cp {} extralib/
+ln -sf "$deps/lib/libandroid-shmem.so" extralib/libandroid-shmem.so
+ls -la extralib
+extra_link="'-L$work/extralib', '-ladrenotools', '-llinkernsbypass', '-landroid-shmem', '-landroid', '-llog'"
+
 cat > cross.txt <<CROSS
 [binaries]
 c = '$TC/bin/aarch64-linux-android$API-clang'
@@ -54,8 +67,8 @@ sys_root = '$root'
 # Termux's headers pull in fcntl.h where the NDK's do not (wrapper_device_memory.c and others).
 c_args = ['-D__TERMUX__', '-include', 'fcntl.h']
 cpp_args = ['-D__TERMUX__']
-c_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
-cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
+c_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++', $extra_link]
+cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++', $extra_link]
 
 [host_machine]
 system = 'android'
