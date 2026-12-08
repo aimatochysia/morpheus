@@ -60,7 +60,6 @@ import app.gamenative.ui.component.dialog.ExportFilesDialog
 import app.gamenative.ui.component.dialog.ImportFilesDialog
 import app.gamenative.ui.component.dialog.LoadingDialog
 import app.gamenative.ui.component.dialog.NexusModsDialog
-import app.gamenative.ui.component.dialog.OptimizeDialog
 import app.gamenative.ui.component.dialog.SaveBackupRestoreDialog
 import app.gamenative.ui.component.dialog.dialogScrollKeys
 import app.gamenative.ui.data.AppMenuOption
@@ -2288,12 +2287,6 @@ abstract class BaseAppScreen {
                 },
                 onDismiss = { clearRestoreSaveBackupRequest(appId) },
             )
-        }
-
-        LaunchedEffect(appId) { OptimizeController.surfaceCard(context, appId) }
-
-        if (optimizeRequests[appId] == true) {
-            OptimizeDialog(appId = appId, gameName = displayInfo.name, onDismiss = { optimizeRequests.remove(appId) })
         }
 
         if (importFilesRequested) {
