@@ -379,6 +379,13 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                 && !event.isFromSource(InputDevice.SOURCE_MOUSE)) {
             return true; // consume without generating mouse events
         }
+        if (isStylus) {
+            stylusLastSeenMs = android.os.SystemClock.uptimeMillis();
+        } else if (isPalmWhileStylusNear(event)) {
+            // Morpheus: palm rejection. A hand resting on the screen while the pen is near or
+            // drawing must not move the cursor or click.
+            return true;
+        }
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) hasAbsoluteMousePosition = false;
         if (isStylus) {
             return handleStylusEvent(event);
@@ -397,10 +404,27 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
         return super.onHoverEvent(event);
     }
 
+    // Morpheus: palm rejection window after the pen was last hovering or touching.
+    private static final long PALM_REJECT_MS = 400;
+    private long stylusLastSeenMs = 0;
+    private boolean stylusHovering = false;
+
+    private boolean isPalmWhileStylusNear(MotionEvent event) {
+        if (event.isFromSource(InputDevice.SOURCE_MOUSE)) return false;
+        if (event.getToolType(0) != MotionEvent.TOOL_TYPE_FINGER
+                && event.getToolType(0) != MotionEvent.TOOL_TYPE_PALM) return false;
+        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_PALM) return true;
+        long sinceStylus = android.os.SystemClock.uptimeMillis() - stylusLastSeenMs;
+        // A missed HOVER_EXIT must not lock out touch for good.
+        return (stylusHovering && sinceStylus < 2000) || sinceStylus < PALM_REJECT_MS;
+    }
+
     private boolean handleStylusHoverEvent(MotionEvent event) {
         if (xServer.isRelativeMouseMovement()) return false;
 
         int action = event.getActionMasked();
+        stylusLastSeenMs = android.os.SystemClock.uptimeMillis();
+        stylusHovering = action != MotionEvent.ACTION_HOVER_EXIT;
         switch (action) {
             case MotionEvent.ACTION_HOVER_ENTER:
                 hasAbsoluteMousePosition = false;
