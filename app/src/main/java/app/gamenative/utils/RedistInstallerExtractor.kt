@@ -144,6 +144,7 @@ object RedistInstallerExtractor {
         if (identifier !in FAMILY_MAJOR_VERSIONS) return false
         return try {
             val installers = installersFor(container, PreInstallSteps.getGameDir(container))
+                .ifEmpty { app.morpheus.runtime.MicrosoftRedists.installersFor(context, identifier) }
             if (installers.isEmpty()) {
                 Timber.i("No redistributable installers on disk for $identifier, using hosted archive")
                 return false
