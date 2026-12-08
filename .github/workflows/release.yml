@@ -73,6 +73,11 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > app/keystores/keystore.properties
 
+      - name: Build extra native libraries (download engine, 7z, overlay)
+        run: |
+          ndk="$ANDROID_HOME/ndk/27.3.13750724"
+          [ -d "$ndk" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.3.13750724" >/dev/null
+          ANDROID_NDK_HOME="$ndk" app/src/main/cpp/build-extra-natives.sh
       - name: Build signed APK
         run: |
           ./gradlew --no-daemon --stacktrace :app:assembleLegacyRelease-signed \
