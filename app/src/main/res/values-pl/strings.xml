@@ -1,5 +1,5 @@
 ﻿<resources>
-    <string name="app_name">GameNative</string>
+    <string name="app_name">Morpheus</string>
     <string name="login_user">Logowanie</string>
     <string name="login_2fa">Weryfikacja dwuetapowa</string>
     <string name="home">Start</string>
@@ -688,7 +688,7 @@
     <string name="custom_game_importing">Importowanie gry…</string>
     <string name="custom_game_import_success">Grę zaimportowano</string>
     <string name="custom_game_import_failed">Import nie powiódł się</string>
-    <string name="custom_game_import_dialog_message">Wybierz folder zawierający grę. Zostanie ona zaimportowana do pamięci GameNative, aby mogła działać bez żadnych uprawnień do pamięci. Duże gry mogą zająć kilka minut.</string>
+    <string name="custom_game_import_dialog_message">Wybierz folder zawierający grę. Zostanie ona zaimportowana do pamięci Morpheus, aby mogła działać bez żadnych uprawnień do pamięci. Duże gry mogą zająć kilka minut.</string>
     <string name="custom_game_import_remove_original">Usuń oryginał po imporcie</string>
     <string name="add_custom_game_dont_show_again">Nie pokazuj tego ponownie</string>
     <string name="base_app_shortcut_created">Utworzono skrót</string>
@@ -802,7 +802,7 @@
     <string name="anticheat_runtime_download_failed">Nie udało się pobrać ze Steam środowiska uruchomieniowego Anti-Cheata. Spróbuj ponownie.</string>
     <string name="anticheat_incomplete">Pliki Anti-Cheata są niekompletne. Spróbuj ponownie.</string>
     <string name="anticheat_warning_title">Ta gra używa Anti-Cheata</string>
-    <string name="anticheat_warning_message">GameNative może uruchomić tę grę z tymi samymi komponentami Anti-Cheat, których używa Steam Deck. Gra oficjalnie nie obsługuje tego urządzenia, więc twoje konto może zostać zbanowane. GameNative nie ponosi żadnej odpowiedzialności za bany ani inne działania wobec twojego konta.\n\nMożesz też grać bez Anti-Cheata. Gra online prawdopodobnie nie będzie wtedy działać.</string>
+    <string name="anticheat_warning_message">Morpheus może uruchomić tę grę z tymi samymi komponentami Anti-Cheat, których używa Steam Deck. Gra oficjalnie nie obsługuje tego urządzenia, więc twoje konto może zostać zbanowane. Morpheus nie ponosi żadnej odpowiedzialności za bany ani inne działania wobec twojego konta.\n\nMożesz też grać bez Anti-Cheata. Gra online prawdopodobnie nie będzie wtedy działać.</string>
     <string name="anticheat_warning_accept">Rozumiem ryzyko i je akceptuję</string>
     <string name="anticheat_warning_play_without">Graj bez Anti-Cheata</string>
     <string name="steam_starting">Uruchamianie Steam…</string>
@@ -1074,10 +1074,10 @@
     <string name="settings_accounts_store_title">Konto %1$s</string>
     <string name="store_preparing">Przygotowywanie %1$s…</string>
     <string name="store_launch_failed_title">%1$s nie może uruchomić gry</string>
-    <string name="store_install_unsupported">Tej gry z %1$s nie można jeszcze zainstalować w GameNative.</string>
+    <string name="store_install_unsupported">Tej gry z %1$s nie można jeszcze zainstalować w Morpheus.</string>
     <string name="store_install_sizes_failed">Nie udało się odczytać rozmiaru pobierania. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="store_library_signed_out">Zaloguj się do %1$s, aby zobaczyć swoją bibliotekę</string>
-    <string name="store_unavailable">%1$s nie jest jeszcze dostępny w tej wersji GameNative.</string>
+    <string name="store_unavailable">%1$s nie jest jeszcze dostępny w tej wersji Morpheus.</string>
     <string name="store_sign_in">Zaloguj się</string>
     <string name="store_sign_in_failed">Logowanie do %1$s nie powiodło się: %2$s</string>
     <string name="store_sign_in_to">Zaloguj się do %1$s</string>
@@ -1086,7 +1086,7 @@
     <string name="settings_accounts_ubisoft_title">Konto Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_title">Wysyłaj zapisy do chmury Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_subtitle">Nieprzetestowane. Wysyła zapisy z tego urządzenia na twoje konto Ubisoft. Zapisy z innych urządzeń mogą zostać zastąpione.</string>
-    <string name="gamenative_account_title">Konto GameNative</string>
+    <string name="gamenative_account_title">Konto Morpheus</string>
     <string name="gamenative_account_sign_in">Zaloguj się</string>
     <string name="gamenative_account_sign_in_subtitle">Zaloguj się, aby zobaczyć swój plan i zarządzać subskrypcją.</string>
     <string name="gamenative_account_loading">Wczytywanie danych konta.</string>
@@ -1104,7 +1104,7 @@
     <string name="gamenative_account_managed_kofi">Twój plan pochodzi z Ko-fi. Zarządzaj nim na Ko-fi.</string>
     <string name="gamenative_account_manage_subscription_failed">Nie udało się otworzyć strony płatności. Spróbuj ponownie później.</string>
     <string name="gamenative_account_sign_out">Wyloguj się</string>
-    <string name="gamenative_account_sign_out_subtitle">Wyloguj się z konta GameNative na tym urządzeniu.</string>
+    <string name="gamenative_account_sign_out_subtitle">Wyloguj się z konta Morpheus na tym urządzeniu.</string>
     <string name="gamenative_account_discord">Discord</string>
     <string name="gamenative_account_discord_not_connected">Nie połączono › Połącz</string>
     <string name="gamenative_account_discord_connected">Połączono › Rozłącz</string>
@@ -1117,7 +1117,7 @@
     <string name="gamenative_account_discord_link_failed">Połączenie z Discordem jest teraz niedostępne. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="gamenative_account_discord_link_connected_as">Połączono jako %1$s</string>
     <string name="gamenative_account_discord_link_no_browser">Nie znaleziono przeglądarki do otwarcia Discorda. Zeskanuj kod innym urządzeniem.</string>
-    <string name="gamenative_sign_in_title">Zaloguj się do GameNative</string>
+    <string name="gamenative_sign_in_title">Zaloguj się do Morpheus</string>
     <string name="gamenative_sign_in_scan">Zeskanuj ten kod telefonem, aby się zalogować. Możesz też zalogować się na tym urządzeniu.</string>
     <string name="gamenative_sign_in_code">Kod: %1$s</string>
     <string name="gamenative_sign_in_this_device">Zaloguj się na tym urządzeniu</string>
@@ -1126,13 +1126,13 @@
     <string name="gamenative_sign_in_expired">Ten kod logowania wygasł. Wybierz Spróbuj ponownie, aby otrzymać nowy kod.</string>
     <string name="gamenative_sign_in_failed">Logowanie jest teraz niedostępne. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="gamenative_sign_in_try_again">Spróbuj ponownie</string>
-    <string name="gamenative_sign_in_success">Zalogowano do GameNative.</string>
+    <string name="gamenative_sign_in_success">Zalogowano do Morpheus.</string>
     <string name="gamenative_sign_in_no_browser">Nie znaleziono przeglądarki do otwarcia strony logowania. Zamiast tego zeskanuj kod innym urządzeniem.</string>
     <string name="support_title">Pomoc AI</string>
-    <string name="support_subtitle">Twoje rozmowy z pomocą AI GameNative</string>
+    <string name="support_subtitle">Twoje rozmowy z pomocą AI Morpheus</string>
     <string name="support_refresh">Odśwież</string>
     <string name="support_signed_out_title">Uzyskaj pomoc w grach</string>
-    <string name="support_signed_out_body">Zaloguj się na konto GameNative, aby zobaczyć swoje rozmowy z pomocą i porozmawiać z naszym AI o problemach z grami.</string>
+    <string name="support_signed_out_body">Zaloguj się na konto Morpheus, aby zobaczyć swoje rozmowy z pomocą i porozmawiać z naszym AI o problemach z grami.</string>
     <string name="support_empty_title">Brak rozmów</string>
     <string name="support_empty_body">Aby ją rozpocząć, wybierz „Uzyskaj pomoc AI” przy grze w bibliotece. Graj, aż wystąpi problem, zamknij grę, a następnie opisz, co poszło nie tak.</string>
     <string name="support_state_waiting">Oczekuje na odpowiedź</string>
@@ -1143,7 +1143,7 @@
     <string name="support_last_activity">Ostatnia aktywność %1$s</string>
     <string name="support_problem_network">Nie udało się połączyć. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="support_problem_unavailable">Czat pomocy w aplikacji nie jest jeszcze dostępny. Do tego czasu pomoc AI odbywa się na naszym Discordzie.</string>
-    <string name="support_problem_unauthorized">Nie udało się potwierdzić konta GameNative. Spróbuj ponownie później albo wyloguj się i zaloguj ponownie w Ustawieniach.</string>
+    <string name="support_problem_unauthorized">Nie udało się potwierdzić konta Morpheus. Spróbuj ponownie później albo wyloguj się i zaloguj ponownie w Ustawieniach.</string>
     <string name="support_problem_rate_limited">Wysłano dużo w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.</string>
     <string name="support_problem_not_found">Nie znaleziono tej rozmowy.</string>
     <string name="support_problem_server">Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.</string>
@@ -1154,9 +1154,9 @@
     <string name="support_problem_already_answered">Już nam przekazano, jak poszło.</string>
     <string name="support_label_you">Ty</string>
     <string name="support_label_report">Twój raport</string>
-    <string name="support_label_ai">GameNative AI</string>
-    <string name="support_label_staff">%1$s · Zespół GameNative</string>
-    <string name="support_label_team">Zespół GameNative</string>
+    <string name="support_label_ai">Morpheus AI</string>
+    <string name="support_label_staff">%1$s · Zespół Morpheus</string>
+    <string name="support_label_team">Zespół Morpheus</string>
     <string name="support_analysing_first">Nasze AI analizuje Twoje logi. Zwykle trwa to kilka minut. Możesz opuścić ten ekran, a odpowiedź będzie tutaj, gdy wrócisz.</string>
     <string name="support_analysing_followup">Oczekiwanie na odpowiedź. Zwykle trwa to kilka minut.</string>
     <string name="support_outcome_question">Czy to rozwiązało problem?</string>
@@ -1176,7 +1176,7 @@
     </plurals>
     <string name="support_upgrade_reply_cap_pro_hint">Raporty Pro omijają kolejkę.</string>
     <string name="support_limit_title">Osiągnięto dzienny limit uczciwego użytkowania</string>
-    <string name="support_upgrade_reason_required">Odpowiedzi AI wymagają subskrypcji GameNative. Jeśli masz już subskrypcję na Discordzie lub Ko-fi: %1$s.</string>
+    <string name="support_upgrade_reason_required">Odpowiedzi AI wymagają subskrypcji Morpheus. Jeśli masz już subskrypcję na Discordzie lub Ko-fi: %1$s.</string>
     <string name="support_see_plans">Zobacz plany</string>
     <string name="support_plan_basic_title">$5/miesiąc · Basic</string>
     <string name="support_plan_basic_body">Uruchom swoje gry albo spraw, by działały lepiej.</string>
@@ -1279,13 +1279,13 @@
     <string name="settings_info_send_tip_title">Zostań członkiem</string>
     <string name="settings_info_send_tip_subtitle">Optymalizuj, pomoc AI w uruchamianiu gier, wcześniejszy dostęp do wydań i więcej</string>
     <string name="settings_info_ask_tip_title">Oferty członkostwa</string>
-    <string name="settings_info_ask_tip_subtitle">Pokazuj od czasu do czasu oferty członkostwa GameNative</string>
+    <string name="settings_info_ask_tip_subtitle">Pokazuj od czasu do czasu oferty członkostwa Morpheus</string>
     <string name="settings_info_source_title">Kod źródłowy</string>
     <string name="settings_info_source_subtitle">Zobacz kod źródłowy tego projektu</string>
     <string name="settings_info_libraries_title">Użyte biblioteki</string>
-    <string name="settings_info_libraries_subtitle">Zobacz, jakie technologie umożliwiają działanie GameNative</string>
+    <string name="settings_info_libraries_subtitle">Zobacz, jakie technologie umożliwiają działanie Morpheus</string>
     <string name="settings_info_privacy_title">Polityka prywatności</string>
-    <string name="settings_info_privacy_subtitle">Otwiera link do polityki prywatności GameNative</string>
+    <string name="settings_info_privacy_subtitle">Otwiera link do polityki prywatności Morpheus</string>
     <string name="settings_info_usage_analytics_title">Analityka użytkowania</string>
     <string name="settings_info_usage_analytics_subtitle">Nigdy nie śledzimy danych osobowych. Wyłączenie tego zatrzymuje nieistotne analizy, jednak podstawowe dane o wydajności gier są nadal zbierane jako uzasadniony interes w celu poprawy kompatybilności.</string>
 
@@ -1330,10 +1330,10 @@
     <string name="themes_load_more">Wczytaj więcej</string>
     <string name="themes_store_error">Nie udało się wczytać sklepu z motywami: %1$s</string>
     <string name="themes_store_empty">Nie znaleziono motywów</string>
-    <string name="themes_store_compat_note">Stworzone dla SteamOS. GameNative dostosowuje te motywy, więc tylko zweryfikowane zostały sprawdzone pod kątem wyglądu zgodnego ze zrzutami ekranu.</string>
+    <string name="themes_store_compat_note">Stworzone dla SteamOS. Morpheus dostosowuje te motywy, więc tylko zweryfikowane zostały sprawdzone pod kątem wyglądu zgodnego ze zrzutami ekranu.</string>
     <string name="themes_compat_verified">Zweryfikowany</string>
     <string name="themes_compat_incompatible">Niezgodny</string>
-    <string name="themes_compat_incompatible_note">Ten motyw zmienia części SteamOS, których GameNative nie ma.</string>
+    <string name="themes_compat_incompatible_note">Ten motyw zmienia części SteamOS, których Morpheus nie ma.</string>
     <string name="themes_compat_unverified">Niezweryfikowany</string>
     <string name="themes_compat_unverified_note">Może wyglądać inaczej niż na zrzucie ekranu.</string>
     <string name="themes_retry">Ponów</string>
@@ -1363,7 +1363,7 @@
     <string name="themes_community_delete_title">Usunąć udostępniony motyw?</string>
     <string name="themes_community_delete_message">Usunąć %1$s z listy społeczności?</string>
     <string name="themes_community_deleted">Usunięto z listy społeczności</string>
-    <string name="themes_community_error_unauthorized">Logowanie wygasło. Zaloguj się ponownie do konta GameNative.</string>
+    <string name="themes_community_error_unauthorized">Logowanie wygasło. Zaloguj się ponownie do konta Morpheus.</string>
     <string name="themes_community_error_invalid">Motyw nie został przyjęty: %1$s</string>
     <string name="themes_community_error_text_rejected">Ta nazwa lub opis są niedozwolone. Spróbuj innych słów.</string>
     <string name="themes_community_error_rate_limited">Zbyt wiele żądań. Spróbuj ponownie później.</string>
@@ -1387,8 +1387,8 @@
     <string name="themes_share_based_on">Na podstawie %1$s autorstwa %2$s</string>
     <string name="themes_share_blocked_empty">Ten motyw jeszcze niczego nie zmienia. Najpierw zmień kilka kolorów lub opcji.</string>
     <string name="themes_share_blocked_too_large">Ten motyw jest za duży, aby go udostępnić.</string>
-    <string name="themes_sign_in_title">Wymagane konto GameNative</string>
-    <string name="themes_sign_in_message">Zaloguj się do konta GameNative, aby udostępniać i zgłaszać motywy oraz widzieć swoje przesłane motywy.</string>
+    <string name="themes_sign_in_title">Wymagane konto Morpheus</string>
+    <string name="themes_sign_in_message">Zaloguj się do konta Morpheus, aby udostępniać i zgłaszać motywy oraz widzieć swoje przesłane motywy.</string>
     <string name="themes_tab_sounds">Dźwięki</string>
     <string name="themes_sounds_interface">Dźwięki interfejsu</string>
     <string name="themes_sounds_interface_subtitle">Odtwarza dźwięki podczas poruszania się i naciskania przycisków w menu</string>
@@ -1461,7 +1461,7 @@
     <string name="settings_downloads_title">Pobieranie</string>
 
     <!-- Login Screen -->
-    <string name="login_app_name">GameNative</string>
+    <string name="login_app_name">Morpheus</string>
     <string name="login_privacy_policy">Polityka prywatności</string>
     <string name="login_welcome_back">Witaj ponownie</string>
     <string name="login_subtitle">Zaloguj się, aby uzyskać dostęp do biblioteki Steam</string>
@@ -1543,13 +1543,13 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Ostatnia awaria</string>
     <string name="main_recent_crash_message">Przykro nam!\nDobrze byłoby wiedzieć o ostatnim problemie, który wystąpił.\nMożesz zobaczyć i wyeksportować log ostatniej awarii w ustawieniach aplikacji i dołączyć go jako zgłoszenie w repozytorium projektu na Githubie.\nLink do repozytorium Github znajduje się również w ustawieniach!</string>
-    <string name="main_thank_you_title">Podoba Ci się GameNative?</string>
+    <string name="main_thank_you_title">Podoba Ci się Morpheus?</string>
     <string name="main_thank_you_message">Zostań członkiem już dziś. Członkowie otrzymują:\n\n• Optymalizuj: gry działają lepiej, dostrojone do Twojego urządzenia i stylu gry\n• Pomoc AI w uruchamianiu gier\n• Wcześniejszy dostęp do nowych buildów\n• Role premium i ekskluzywne kanały na Discordzie\n• …i więcej\n\nOd 5 $/mies.</string>
     <string name="main_join_kofi">Zostań członkiem</string>
     <string name="pitch_session_title">Podoba Ci się %1$s?</string>
     <string name="pitch_five_star_title">Świetnie, że %1$s działa doskonale!</string>
     <string name="main_share">Udostępnij</string>
-    <string name="main_share_text">Sprawdź GameNative - graj w gry Steam z PC na Androidzie, z pełnym wsparciem zapisów w chmurze!\nhttps://gamenative.app\nDołącz do społeczności: https://discord.gg/2hKv4VfZfE</string>
+    <string name="main_share_text">Sprawdź Morpheus - graj w gry Steam z PC na Androidzie, z pełnym wsparciem zapisów w chmurze!\nhttps://github.com/aimatochysia/morpheus</string>
     <string name="main_discord_support_title">Czy gra zadziałała?</string>
     <string name="main_discord_support_message">Dołącz do Discorda, aby uzyskać pomoc w naprawie gry lub poprawie wydajności.</string>
     <string name="main_open_discord">Otwórz Discord</string>
@@ -1707,7 +1707,7 @@
     <string name="community_config_gpu">GPU</string>
     <string name="community_config_android">Android</string>
     <string name="community_config_soc">SoC</string>
-    <string name="community_config_app_version">Wersja GameNative</string>
+    <string name="community_config_app_version">Wersja Morpheus</string>
     <string name="community_config_submitted">Przesłano</string>
     <string name="community_config_session_length">Czas sesji</string>
     <string name="community_config_game_store">Sklep z grą</string>
@@ -1901,7 +1901,7 @@
     <string name="wine_proton_install_failed">Nie udało się zainstalować: %s</string>
     <string name="wine_proton_install_error">Błąd instalacji: %s</string>
     <string name="wine_proton_install_success">%1$s %2$s zainstalowano pomyślnie</string>
-    <string name="wine_proton_glibc_incompatible">Ta wersja Wine/Proton wymaga kontenerów GLIBC i nie jest kompatybilna z GameNative. Proszę używać tylko wersji ARM64/bionic.</string>
+    <string name="wine_proton_glibc_incompatible">Ta wersja Wine/Proton wymaga kontenerów GLIBC i nie jest kompatybilna z Morpheus. Proszę używać tylko wersji ARM64/bionic.</string>
     <string name="wine_proton_containers_in_use">Kontenery używające tej wersji:</string>
     <string name="wine_proton_no_containers_warning">Żadne kontenery nie używają obecnie tej wersji.</string>
     <string name="wine_proton_containers_will_break">Te kontenery przestaną działać, jeśli będziesz kontynuować:</string>
@@ -2002,7 +2002,7 @@
     <string name="download_failed_message">Nie udało się pobrać wymaganego pliku. Sprawdź połączenie sieciowe i spróbuj ponownie.</string>
     <string name="install_failed_title">Instalacja nie powiodła się</string>
     <string name="container_create_failed_title">Nie udało się utworzyć kontenera gry</string>
-    <string name="container_create_failed_message">GameNative nie mógł utworzyć folderu, w którym działa ta gra. Zwykle oznacza to, że na urządzeniu skończyło się miejsce.\n\n%1$s</string>
+    <string name="container_create_failed_message">Morpheus nie mógł utworzyć folderu, w którym działa ta gra. Zwykle oznacza to, że na urządzeniu skończyło się miejsce.\n\n%1$s</string>
     <string name="install_failed_message">Nie udało się zainstalować plików systemowych. Spróbuj ponownie. Jeśli problem będzie się powtarzał, spróbuj innej sieci lub użyj VPN.</string>
     <string name="settings_interface_swap_face_buttons_title">Zamień przyciski akcji</string>
     <string name="settings_interface_swap_face_buttons_subtitle">Zamień ikony przycisków A↔B i X↔Y</string>
@@ -2019,7 +2019,7 @@
     <string name="workshop_download_failed">Pobieranie nie powiodło się</string>
     <string name="option_open_store_page">Otwórz stronę sklepu</string>
     <string name="store_page_open_failed_title">Nie można otworzyć strony sklepu</string>
-    <string name="store_page_open_failed_message">GameNative nie mógł otworzyć strony sklepu tej gry.</string>
+    <string name="store_page_open_failed_message">Morpheus nie mógł otworzyć strony sklepu tej gry.</string>
     <string name="store_page_link_clipboard_label">Link do strony sklepu</string>
     <string name="store_page_link_copied">Skopiowano link do strony sklepu</string>
     <string name="copy_link">Kopiuj link</string>
@@ -2055,7 +2055,7 @@
     <string name="review_mostly_negative">W większości negatywne</string>
     <string name="review_overwhelmingly_negative">Przytłaczająco negatywne</string>
     <string name="settings_interface_show_recommendations_title">Pokaż rekomendacje gier</string>
-    <string name="settings_interface_show_recommendations_subtitle">Pokazuje spersonalizowane rekomendacje. Pozostawienie tej opcji włączonej wspiera GameNative.</string>
+    <string name="settings_interface_show_recommendations_subtitle">Pokazuje spersonalizowane rekomendacje. Pozostawienie tej opcji włączonej wspiera Morpheus.</string>
     <string name="settings_interface_library_tabs_title">Karty biblioteki</string>
     <string name="settings_interface_library_tabs_subtitle">Wybierz, które karty sklepów mają być widoczne w bibliotece.</string>
     <string name="settings_interface_library_tabs_none">Brak kart sklepów</string>
@@ -2307,7 +2307,7 @@
     <string name="lsfg_present_mode">Tryb prezentacji</string>
     <string name="lsfg_present_mode_desc">Zalecany jest Mailbox. FIFO działa również, gdy wyjściowa liczba klatek (limit fps × mnożnik) odpowiada częstotliwości odświeżania ekranu; poniżej niej FIFO może wyglądać niestabilnie.</string>
     <string name="lsfg_backend">Backend</string>
-    <string name="lsfg_backend_desc">Legacy uruchamia warstwę lsfg-vk wewnątrz gry; Native generuje klatki w rendererze GameNative</string>
+    <string name="lsfg_backend_desc">Legacy uruchamia warstwę lsfg-vk wewnątrz gry; Native generuje klatki w rendererze Morpheus</string>
     <string name="lsfg_backend_legacy">Legacy (warstwa)</string>
     <string name="lsfg_backend_native">Native (renderer)</string>
     <string name="lsfg_not_supported">Generowanie klatek wymaga kontenera Bionic</string>
@@ -2327,7 +2327,6 @@
     <string name="game_launch_tip_7">Wskazówka: Używaj sterowników Turnip, aby grać w gry DirectX 12. Obsługa DirectX 12 dla urządzeń, które nie obsługują Turnip, jest obecnie ograniczona.</string>
     <string name="game_launch_tip_8">Wskazówka: Jeśli sterowanie nie działa, włącz Steam Input i sprawdź, czy Twoja aplikacja nie jest zainstalowana w przestrzeni prywatnej.</string>
     <string name="game_launch_tip_9">Wskazówka: Aby dodać pliki do gry, umieść je w folderze Downloads na swoim urządzeniu, naciśnij \"%s\", a znajdą się na dysku D: drive.</string>
-    <string name="game_launch_tip_10">Wskazówka: Zaimportuj konfigurację z gamenative.app/compatibility dla swojego GPU lub rodziny GPU, jeśli nie możesz uruchomić swojej gry.</string>
     <string name="game_launch_tip_11">Wskazówka: Użyj HUD-a wydajności w szybkim menu, gdy chcesz zobaczyć statystyki FPS w grze.</string>
     <string name="game_launch_tip_12">Wskazówka: Jeśli Twoja gra nie ma dźwięku, użyj Proton 10, aby automatycznie wyodrębnić biblioteki DLL XAudio.</string>
     <string name="game_launch_tip_13">Wskazówka: Możesz włączyć lub wyłączyć kontroler ekranowy za pomocą przycisku wstecz na urządzeniu.</string>
@@ -2472,27 +2471,27 @@
     <string name="nexus_oauth_disconnect">Odłącz</string>
     <string name="nexus_oauth_disconnecting">Odłączanie od Nexus Mods…</string>
     <string name="nexus_oauth_disconnect_title">Odłączyć konto Nexus Mods?</string>
-    <string name="nexus_oauth_disconnect_message">GameNative unieważni tokeny Nexus tego konta na tym urządzeniu. Zainstalowane mody ani pliki lokalne nie zostaną usunięte.</string>
+    <string name="nexus_oauth_disconnect_message">Morpheus unieważni tokeny Nexus tego konta na tym urządzeniu. Zainstalowane mody ani pliki lokalne nie zostaną usunięte.</string>
     <string name="nexus_oauth_disconnected">Konto Nexus Mods zostało odłączone.</string>
     <string name="nexus_oauth_sign_in_failed">Logowanie w Nexus Mods nie zostało ukończone. Spróbuj połączyć się ponownie.</string>
     <string name="nexus_oauth_disconnect_failed">Nie udało się odłączyć konta Nexus Mods. Spróbuj ponownie.</string>
     <string name="nexus_oauth_browser_failed">Nie udało się otworzyć logowania do Nexus Mods w przeglądarce.</string>
-    <string name="nexus_oauth_invalid_callback">GameNative odrzucił nieprawidłową odpowiedź logowania z Nexus Mods.</string>
+    <string name="nexus_oauth_invalid_callback">Morpheus odrzucił nieprawidłową odpowiedź logowania z Nexus Mods.</string>
     <string name="nexus_oauth_sign_in_required">Przed użyciem funkcji online Nexus połącz konto Nexus Mods.</string>
     <string name="nexus_oauth_session_unavailable">Autoryzacja Nexus jest tymczasowo niedostępna. Spróbuj ponownie.</string>
-    <string name="nexus_integration_temporarily_unavailable">Obsługa Nexus Mods została tymczasowo wyłączona na czas rejestracji GameNative w Nexus Mods. Nadal możesz zarządzać już zainstalowanymi modami.</string>
-    <string name="nexus_invalid_nxm_callback">Ta autoryzacja Nexus jest nieprawidłowa, wygasła, została już użyta albo nie odpowiada już aktywnemu żądaniu GameNative. Ponownie rozpocznij pobieranie na ekranie „Zarządzaj modami Nexus”.</string>
+    <string name="nexus_integration_temporarily_unavailable">Obsługa Nexus Mods została tymczasowo wyłączona na czas rejestracji Morpheus w Nexus Mods. Nadal możesz zarządzać już zainstalowanymi modami.</string>
+    <string name="nexus_invalid_nxm_callback">Ta autoryzacja Nexus jest nieprawidłowa, wygasła, została już użyta albo nie odpowiada już aktywnemu żądaniu Morpheus. Ponownie rozpocznij pobieranie na ekranie „Zarządzaj modami Nexus”.</string>
     <string name="nexus_nxm_callback_received">Otrzymano autoryzację pobierania z Nexus. Wróć do ekranu „Zarządzaj modami Nexus”, jeśli pobieranie nie zostanie automatycznie wznowione.</string>
     <string name="nexus_nxm_no_active_target">Otwórz ekran „Zarządzaj modami Nexus” dla gry docelowej, a następnie ponownie wybierz Mod Manager Download w Nexus Mods.</string>
-    <string name="nexus_nxm_ambiguous_target">GameNative nie może bezpiecznie wybrać spośród kilku otwartych okien modów. Zamknij dodatkowe okno i ponownie wybierz Mod Manager Download.</string>
+    <string name="nexus_nxm_ambiguous_target">Morpheus nie może bezpiecznie wybrać spośród kilku otwartych okien modów. Zamknij dodatkowe okno i ponownie wybierz Mod Manager Download.</string>
     <string name="nexus_nxm_file_not_found">Nexus autoryzował plik, który nie jest już dostępny dla tego moda. Ponownie rozpocznij jego pobieranie.</string>
-    <string name="nexus_authorize_in_browser">Nexus wymaga potwierdzenia w witrynie dla tego konta. W przeglądarce wybierz Download with Manager, a następnie Slow Download; GameNative automatycznie wznowi pobieranie.</string>
+    <string name="nexus_authorize_in_browser">Nexus wymaga potwierdzenia w witrynie dla tego konta. W przeglądarce wybierz Download with Manager, a następnie Slow Download; Morpheus automatycznie wznowi pobieranie.</string>
     <string name="nexus_open_browser_failed">Nie udało się otworzyć Nexus Mods w przeglądarce.</string>
     <string name="nexus_authorization_timed_out">Upłynął limit czasu autoryzacji w witrynie Nexus. Ponów próbę pobrania pliku i dokończ Download with Manager w przeglądarce.</string>
     <string name="nexus_authorization_expired">Autoryzacja pobierania w witrynie Nexus wygasła. Otwórz Nexus Mods i ponownie autoryzuj plik.</string>
-    <string name="nexus_authorization_already_pending">GameNative już czeka, aż Nexus autoryzuje ten plik. Dokończ monit pobierania w przeglądarce albo anuluj i spróbuj ponownie.</string>
-    <string name="nexus_authorized_file_received">Nexus autoryzował ten plik. Dotknij go, aby rozpocząć pobieranie w GameNative.</string>
-    <string name="nexus_authorization_wrong_account">Autoryzacja w witrynie Nexus należy do innego konta. Zaloguj się na to samo konto Nexus zarówno w przeglądarce, jak i w GameNative.</string>
+    <string name="nexus_authorization_already_pending">Morpheus już czeka, aż Nexus autoryzuje ten plik. Dokończ monit pobierania w przeglądarce albo anuluj i spróbuj ponownie.</string>
+    <string name="nexus_authorized_file_received">Nexus autoryzował ten plik. Dotknij go, aby rozpocząć pobieranie w Morpheus.</string>
+    <string name="nexus_authorization_wrong_account">Autoryzacja w witrynie Nexus należy do innego konta. Zaloguj się na to samo konto Nexus zarówno w przeglądarce, jak i w Morpheus.</string>
     <string name="nexus_waiting_for_nexus">Oczekiwanie na autoryzację w witrynie Nexus</string>
     <string name="nexus_resume_requires_website_authorization">Pobieranie zostało przerwane. Dotknij Wznów, aby ponownie autoryzować plik w witrynie Nexus Mods.</string>
     <string name="nexus_waiting_for_website_authorization">Kolekcja %1$d z %2$d: autoryzuj %3$s w Nexus Mods</string>
@@ -2567,7 +2566,7 @@
     <string name="debug_prerun_title">Uzyskaj pomoc AI</string>
     <string name="debug_prerun_message_1">Uruchamia grę z logowaniem debugowania i po wyjściu udostępnia log naszemu AI na Discordzie. Graj, aż wystąpi problem.</string>
     <string name="debug_prerun_message_2">Odpowiedzi AI są tylko dla subskrybentów.</string>
-    <string name="debug_prerun_message_1_app">Uruchamia grę z logowaniem debugowania. Po wyjściu log trafia do naszego AI, a odpowiedź przychodzi na naszym Discordzie lub w aplikacji, jeśli zalogujesz się na konto GameNative. Graj, aż wystąpi problem.</string>
+    <string name="debug_prerun_message_1_app">Uruchamia grę z logowaniem debugowania. Po wyjściu log trafia do naszego AI, a odpowiedź przychodzi na naszym Discordzie lub w aplikacji, jeśli zalogujesz się na konto Morpheus. Graj, aż wystąpi problem.</string>
     <string name="debug_prerun_message_2_app">Pierwsza analiza jest darmowa. Kolejne odpowiedzi wymagają planu.</string>
     <string name="debug_prerun_message_1_neutral">Gra uruchamia się z logowaniem debugowania. Po wyjściu log trafia do naszego AI. Graj, aż wystąpi problem.</string>
     <string name="debug_trial_note">Dostępny bezpłatny okres próbny.</string>
@@ -2773,10 +2772,10 @@
     <string name="nexus_no_issues_found">Nie znaleziono żadnych problemów</string>
     <string name="nexus_no_issues_description">Tutaj pojawią się ostrzeżenia o konfliktach i wtyczkach.</string>
     <string name="nexus_overwrite_existing_title">Nadpisać istniejące pliki?</string>
-    <string name="nexus_overwrite_existing_message">GameNative utworzy kopię zapasową istniejących plików przed ich zastąpieniem.</string>
+    <string name="nexus_overwrite_existing_message">Morpheus utworzy kopię zapasową istniejących plików przed ich zastąpieniem.</string>
     <string name="nexus_backup_overwrite">Utwórz kopię zapasową i nadpisz</string>
     <string name="nexus_apply_mod_order_title">Zastosować kolejność modów?</string>
-    <string name="nexus_apply_mod_order_message">GameNative zastosuje włączone modyfikacje od najniższego do najwyższego priorytetu i utworzy kopię zapasową zastąpionych plików.</string>
+    <string name="nexus_apply_mod_order_message">Morpheus zastosuje włączone modyfikacje od najniższego do najwyższego priorytetu i utworzy kopię zapasową zastąpionych plików.</string>
     <string name="nexus_backup_apply">Utwórz kopię zapasową i zastosuj</string>
     <string name="nexus_freed_size">Zwolniony %1$s</string>
     <string name="nexus_storage_cleanup_failed">Czyszczenie pamięci nie powiodło się</string>
@@ -3045,7 +3044,7 @@
     <string name="local_mod_folder_counts">%1$s, %2$s</string>
     <string name="local_mod_name">Nazwa moda</string>
     <string name="local_mod_version_optional">Wersja (opcjonalna)</string>
-    <string name="local_mod_snapshot_notice">GameNative kopiuje prywatną migawkę i traktuje ją jako niezaufaną zawartość. Pliki wykonywalne i skrypty instalacyjne nigdy nie są uruchamiane podczas importu.</string>
+    <string name="local_mod_snapshot_notice">Morpheus kopiuje prywatną migawkę i traktuje ją jako niezaufaną zawartość. Pliki wykonywalne i skrypty instalacyjne nigdy nie są uruchamiane podczas importu.</string>
     <string name="local_mod_import">Importuj mod</string>
     <string name="local_mod_archive_source">Archiwum lokalne</string>
     <string name="local_mod_files_source">Pliki lokalne</string>
@@ -3055,8 +3054,8 @@
     <string name="local_mod_imported">Zaimportowano mod lokalny</string>
     <string name="local_mod_duplicate">Ta zawartość jest już zarządzana jako %1$s. Otwarto istniejący mod.</string>
     <string name="local_mod_name_required">Wprowadź nazwę tego moda.</string>
-    <string name="local_mod_unreadable">GameNative nie mógł odczytać wybranej zawartości.</string>
-    <string name="local_mod_unreadable_file">GameNative nie mógł odczytać %1$s.</string>
+    <string name="local_mod_unreadable">Morpheus nie mógł odczytać wybranej zawartości.</string>
+    <string name="local_mod_unreadable_file">Morpheus nie mógł odczytać %1$s.</string>
     <string name="local_mod_empty">Wybrany plik jest pusty.</string>
     <string name="local_mod_empty_folder">Wybrany folder nie zawiera żadnych plików.</string>
     <string name="local_mod_invalid_archive">Nie można bezpiecznie odczytać wybranego archiwum. Może być uszkodzone, zaszyfrowane, wieloczęściowe, nieobsługiwane lub zawierać niebezpieczne ścieżki.</string>
@@ -3082,7 +3081,7 @@
     <string name="local_mod_import_status_copying">Kopiowanie</string>
     <string name="local_mod_copied_progress">Skopiowano %1$s z %2$s</string>
     <string name="nexus_invalid_source_metadata">Ten zarządzany mod ma niepełne informacje o źródle i nie można ponowić operacji.</string>
-    <string name="nexus_archive_memory_error">Archiwum wymaga więcej pamięci, niż pozwala Android. Spróbuj ponownie po aktualizacji GameNative lub wybierz mniejszy plik.</string>
+    <string name="nexus_archive_memory_error">Archiwum wymaga więcej pamięci, niż pozwala Android. Spróbuj ponownie po aktualizacji Morpheus lub wybierz mniejszy plik.</string>
     <!-- Bionic FG (AI) Frame Generation -->
     <string name="steam_invite_tab_title">Zaproś</string>
     <string name="steam_invite_header">Znajomi: %1$d</string>
@@ -3282,7 +3281,7 @@
     <string name="settings_hide_ai_title">Ukryj oferty debugowania z AI</string>
     <string name="settings_hide_ai_subtitle">Wyłącza automatyczne oferty. „Uzyskaj pomoc AI” pozostaje w menu gry</string>
     <string name="settings_info_boot_ads_title">Sponsorowane ekrany ładowania</string>
-    <string name="settings_info_boot_ads_subtitle">Pozostawienie tej opcji włączonej wspiera rozwój GameNative. Nigdy nie spowalnia uruchamiania gier i w żaden sposób na Ciebie nie wpływa.</string>
+    <string name="settings_info_boot_ads_subtitle">Pozostawienie tej opcji włączonej wspiera rozwój Morpheus. Nigdy nie spowalnia uruchamiania gier i w żaden sposób na Ciebie nie wpływa.</string>
     <string name="settings_info_boot_recs_title">Polecane gry na ekranach ładowania</string>
     <string name="settings_info_boot_recs_subtitle">Pokazuj grę, która może Ci się spodobać, podczas uruchamiania gry, gdy nie ma karty sponsora.</string>
     <string name="settings_interface_verbose_boot_title">Szczegółowy postęp uruchamiania</string>
@@ -3311,7 +3310,7 @@
     <string name="boot_ad_close_cd">Zamknij tę kartę</string>
     <string name="boot_ad_sheet_title_sponsored">O kartach sponsorów</string>
     <string name="boot_ad_sheet_title_rec">O rekomendacjach</string>
-    <string name="boot_ad_sheet_body_sponsored">Karty sponsorów pomagają finansować pełnoetatową pracę nad GameNative. Możesz to zmienić w każdej chwili w Ustawieniach.</string>
+    <string name="boot_ad_sheet_body_sponsored">Karty sponsorów pomagają finansować pełnoetatową pracę nad Morpheus. Możesz to zmienić w każdej chwili w Ustawieniach.</string>
     <string name="boot_ad_sheet_body_rec">Rekomendacje są dobierane na podstawie gier, w które grasz. Możesz to zmienić w każdej chwili w Ustawieniach.</string>
     <string name="boot_ad_close_one">Zamknij tę</string>
     <string name="boot_ad_turn_off_sponsored">Wyłącz karty sponsorów</string>
@@ -3537,7 +3536,7 @@
     <string name="support_reply_ready">Odpowiedź Pomocy AI jest gotowa</string>
     <string name="support_reply_open">Otwórz</string>
     <string name="support_wait_channel_name">Status odpowiedzi Pomocy AI</string>
-    <string name="support_wait_channel_description">Wyświetlane, gdy GameNative czeka na odpowiedź na Twój raport.</string>
+    <string name="support_wait_channel_description">Wyświetlane, gdy Morpheus czeka na odpowiedź na Twój raport.</string>
     <string name="support_replies_channel_name">Odpowiedzi Pomocy AI</string>
     <string name="support_replies_channel_description">Informuje, gdy odpowiedź na Twój raport jest gotowa.</string>
     <string name="support_wait_title">Oczekiwanie na odpowiedź Pomocy AI</string>
@@ -3601,7 +3600,7 @@
     <string name="save_sync_incompatible">Format zapisu w chmurze nieobsługiwany przez to urządzenie — synchronizacja wstrzymana. Zapisy Androida pozostają lokalne.</string>
     <string name="save_sync_unsupported_game">Ta gra nie obsługuje Steam Cloud</string>
     <string name="html5_opfs_unsupported_falling_back_to_wine">ta gra wymaga Chromium 109+ dla zapisów HTML5 — uruchamianie przez Wine</string>
-    <string name="html5_angle_override_suggested">Ta gra wymaga nadpisania ANGLE w Androidzie do renderowania. Przez adb: settings put global angle_gl_driver_all_angle 1, następnie uruchom ponownie GameNative</string>
+    <string name="html5_angle_override_suggested">Ta gra wymaga nadpisania ANGLE w Androidzie do renderowania. Przez adb: settings put global angle_gl_driver_all_angle 1, następnie uruchom ponownie Morpheus</string>
     <string name="html5_diagnostic_log_full">Dziennik diagnostyczny zrotowany — starszy ślad zarchiwizowany.</string>
     <string name="html5_diagnostic_write_error">Zapis dziennika diagnostycznego nie powiódł się.</string>
     <string name="html5_electron_missing_product_name">Profil HTML5: tytuł Electron bez productName/name w package.json</string>
