@@ -22,8 +22,8 @@ TARGET=aarch64-linux-android28
 export PATH="$LLVM_MINGW/bin:$PATH"
 
 cd "$src"
-# Android support files and patches
-cp -r "$here/android" "$src/android"
+# Android support files and patches (the pinned tree ships the same android/ folder)
+[ -d "$src/android" ] || cp -r "$here/android" "$src/android"
 "$here/android/android_sysvshm/build-aarch64.sh" >/dev/null 2>&1 || true
 "$TOOLCHAIN/$TARGET-clang" -Wall -std=gnu99 -shared -fPIC -I"$here/android/android_sysvshm" \
   -Wl,-z,max-page-size=16384 \
@@ -44,7 +44,7 @@ printf '%s\n' "${skipped[@]}" > "$out/skipped-patches.txt" || true
 
 # Host tools
 ./autogen.sh >/dev/null 2>&1 || autoreconf -if
-mkdir -p wine-tools && (cd wine-tools && ../configure -q --without-x --without-gstreamer --without-vulkan --without-wayland --without-freetype && make -s -j"$(nproc)" __tooldeps__ nls/all)
+mkdir -p wine-tools && (cd wine-tools && ../configure -q --enable-win64 --without-x --without-gstreamer --without-vulkan --without-wayland --without-freetype && make -s -j"$(nproc)" __tooldeps__ nls/all)
 
 export CC="$TOOLCHAIN/$TARGET-clang" AS="$TOOLCHAIN/$TARGET-clang" CXX="$TOOLCHAIN/$TARGET-clang++"
 export AR="$TOOLCHAIN/llvm-ar" RANLIB="$TOOLCHAIN/llvm-ranlib" STRIP="$TOOLCHAIN/llvm-strip"
