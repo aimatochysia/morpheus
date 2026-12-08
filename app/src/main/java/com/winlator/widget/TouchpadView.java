@@ -411,9 +411,7 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
 
     private boolean isPalmWhileStylusNear(MotionEvent event) {
         if (event.isFromSource(InputDevice.SOURCE_MOUSE)) return false;
-        if (event.getToolType(0) != MotionEvent.TOOL_TYPE_FINGER
-                && event.getToolType(0) != MotionEvent.TOOL_TYPE_PALM) return false;
-        if (event.getToolType(0) == MotionEvent.TOOL_TYPE_PALM) return true;
+        if (event.getToolType(0) != MotionEvent.TOOL_TYPE_FINGER) return false;
         long sinceStylus = android.os.SystemClock.uptimeMillis() - stylusLastSeenMs;
         // A missed HOVER_EXIT must not lock out touch for good.
         return (stylusHovering && sinceStylus < 2000) || sinceStylus < PALM_REJECT_MS;
