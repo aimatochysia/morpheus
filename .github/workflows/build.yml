@@ -35,3 +35,17 @@ jobs:
         run: touch local.properties
       - name: Compile, test and package (debug APK)
         run: ./gradlew --no-daemon --stacktrace :app:compileLegacyDebugKotlin :app:compileLegacyDebugJavaWithJavac :app:testLegacyDebugUnitTest --tests "app.morpheus.*" :app:assembleLegacyDebug
+      - name: Check native libraries are in the APK
+        run: |
+          apk=$(ls app/build/outputs/apk/legacy/debug/*.apk | head -1)
+          unzip -l "$apk" | grep -o 'lib/arm64-v8a/[^ ]*' | sort | tee native-libs.txt
+          for lib in winlator winlator_11 vulkan_renderer virglrenderer extras evshim xconnectorpatch \
+                     asurface_renderer ahbimage gnaffinity snappyjava c++_shared; do
+            grep -qx "lib/arm64-v8a/lib$lib.so" native-libs.txt || { echo "::error::lib$lib.so missing"; exit 1; }
+          done
+      # Debug build for testing on a tablet. Not a release: kept 14 days, never signed with the release key.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morpheus-legacy-debug
+          path: app/build/outputs/apk/legacy/debug/*.apk
+          retention-days: 14
