@@ -1,0 +1,21 @@
+# Publishes the pre-releases hael asked for (2026-12-08) straight from CI:
+# runtime-1 (signed runtime files) first, then the app as v$APP_VERSION.
+# Runs when this file changes on the work branch; change APP_VERSION to publish a newer pre-release.
+name: Pre-release
+on:
+  push:
+    branches: [claude/project-thread-vumnx4]
+    paths: [.github/workflows/prerelease.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  runtime:
+    uses: ./.github/workflows/runtime-publish.yml
+    secrets: inherit
+  app:
+    needs: runtime
+    uses: ./.github/workflows/release.yml
+    with:
+      version: "0.0.1"
+    secrets: inherit

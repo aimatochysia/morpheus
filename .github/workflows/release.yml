@@ -9,6 +9,11 @@ on:
         required: true
   push:
     tags: ["v*"]
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: write
@@ -21,7 +26,7 @@ jobs:
       - name: Work out version
         id: ver
         run: |
-          v="${{ github.event.inputs.version }}"
+          v="${{ inputs.version }}"
           [ -z "$v" ] && v="${GITHUB_REF_NAME#v}"
           if ! [[ "$v" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             echo "Version must look like 1.2.3, got '$v'"; exit 1
