@@ -22,10 +22,10 @@ jobs:
           git rev-parse HEAD | tee ../port-commit.txt
           git remote add upstream https://gitlab.winehq.org/wine/wine.git
           git fetch -q --depth=1 upstream tag wine-11.3 || git fetch -q upstream wine-11.3
-          git diff --stat wine-11.3 HEAD | tail -5 | tee ../diffstat.txt
-          git diff wine-11.3 HEAD -- . ':(exclude)android' > ../port-outside-android.diff
+          git diff --name-status refs/tags/wine-11.3 HEAD | tee ../diffstat.txt
+          git diff refs/tags/wine-11.3 HEAD -- . ':(exclude)android' > ../port-outside-android.diff
           tar -czf ../android-dir.tgz android build-scripts
-          git log --oneline wine-11.3..HEAD | wc -l | tee ../commit-count.txt
+          git log --oneline refs/tags/wine-11.3..HEAD | wc -l | tee ../commit-count.txt
           ls -la ../
       - uses: actions/upload-artifact@v4
         with:
