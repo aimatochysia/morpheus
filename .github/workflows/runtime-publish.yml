@@ -1,0 +1,78 @@
+# Publishes the signed runtime files as the GitHub pre-release "runtime-1" (no app, no version tag).
+# Manual only: run it from the Actions tab, with the run ids of green runtime builds.
+name: Runtime publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      packs_run_id:
+        description: "Runtime packs run id (artifact runtime-packs)"
+        required: true
+      assembled_run_id:
+        description: "Runtime assemble run id (artifact runtime-assembled)"
+        required: true
+      wrapper_run_id:
+        description: "Wine and wrapper run id (artifact wrapper)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: runtime-1
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: runtime-packs
+          path: files
+          run-id: ${{ inputs.packs_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: runtime-assembled
+          path: assembled
+          run-id: ${{ inputs.assembled_run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wrapper
+          path: wrapper
+          run-id: ${{ inputs.wrapper_run_id }}
+          github-token: ${{ github.token }}
+      - name: Collect and check signatures
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+          cp assembled/*.txz assembled/*.wcp assembled/*.minisig files/
+          cp wrapper/graphics_driver--wrapper-morpheus.tzst files/
+          # The wrapper artifact is not signed by its build: sign it here.
+          umask 077
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_SECRET_KEY" | tr -d '\r' > "$key"
+          if ! grep -q '^untrusted comment:' "$key"; then
+            { echo "untrusted comment: minisign encrypted secret key"; grep -v '^[[:space:]]*$' "$key"; } > "$key.fix" && mv "$key.fix" "$key"
+          fi
+          f=files/graphics_driver--wrapper-morpheus.tzst
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$f" -t "morpheus runtime $(basename "$f")"
+          rm -f "$key"
+          cd files
+          rm -f SHA256SUMS sources.sha256
+          for f in *; do case "$f" in *.minisig) ;; *) test -f "$f.minisig" || { echo "::error::$f is not signed"; exit 1; } ;; esac; done
+          sha256sum $(ls | grep -v '\.minisig$') > SHA256SUMS
+          ls -l
+      - name: Create or update the runtime-1 pre-release
+        run: |
+          cd files
+          if ! gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "${{ github.repository }}" --prerelease --target "${{ github.sha }}" \
+              --title "Runtime files 1" \
+              --notes "Signed runtime files the Morpheus app downloads (Linux userland, Wine, drivers, DXVK, emulators). Not an app release."
+          fi
+          gh release upload "$TAG" -R "${{ github.repository }}" --clobber *
