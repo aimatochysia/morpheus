@@ -13,6 +13,9 @@ on:
 permissions:
   contents: read
 
+env:
+  TERMUX_PACKAGES_COMMIT: 073642f54e6ac4e6ef5b6cd732386f91efc2e7ef
+
 jobs:
   userland:
     runs-on: ubuntu-latest
@@ -33,8 +36,23 @@ jobs:
           df -h /
       - name: Fetch termux-packages
         run: |
-          git clone --depth 1 https://github.com/termux/termux-packages.git
-          git -C termux-packages rev-parse HEAD | tee termux-packages-commit.txt
+          # Pinned so cached builds stay valid; bump on purpose.
+          git init -q termux-packages
+          git -C termux-packages remote add origin https://github.com/termux/termux-packages.git
+          git -C termux-packages fetch -q --depth 1 origin "$TERMUX_PACKAGES_COMMIT"
+          git -C termux-packages checkout -q FETCH_HEAD
+          echo "$TERMUX_PACKAGES_COMMIT" > termux-packages-commit.txt
+      # Built packages live in /data (prefix and .built-packages list) when the builder runs
+      # with -m; keeping it makes later runs rebuild only what changed.
+      - name: Prepare /data for the builder
+        run: sudo mkdir -p /data && sudo chown "$(id -u):$(id -g)" /data
+      - name: Restore built packages
+        uses: actions/cache/restore@v4
+        with:
+          path: /data
+          key: termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}
+          restore-keys: |
+            termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-
       - name: Set the Morpheus prefix
         run: |
           bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
@@ -46,11 +64,17 @@ jobs:
           # Source downloads (codeberg, sourceforge...) fail now and then; finished packages are
           # kept in the builder container, so a retry continues where it stopped.
           for attempt in 1 2 3; do
-            ./scripts/run-docker.sh ./build-package.sh -a aarch64 -o output $pkgs && exit 0
+            ./scripts/run-docker.sh -m ./build-package.sh -a aarch64 -o output $pkgs && exit 0
             echo "::warning::build attempt $attempt failed, retrying"
             sleep 60
           done
           exit 1
+      - name: Save built packages
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /data
+          key: termux-data-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}-${{ github.run_id }}
       - name: Assemble userland
         run: |
           mkdir -p root out
