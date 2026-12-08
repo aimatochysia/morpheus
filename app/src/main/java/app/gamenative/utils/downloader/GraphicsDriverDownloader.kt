@@ -54,7 +54,7 @@ object GraphicsDriverDownloader {
             ?: return@withContext null
 
         // Legacy variant: use bundled assets
-        if (!BuildConfig.MODERN_ANDROID) {
+        if (!BuildConfig.MODERN_ANDROID && app.morpheus.runtime.BundledAssets.has(context, "graphics_driver/$componentId.tzst")) {
             Timber.d("Legacy variant: Graphics driver $componentId will be extracted from bundled assets")
             return@withContext null
         }

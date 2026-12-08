@@ -198,6 +198,12 @@ public abstract class ImageFsInstaller {
     // Called at every launch by XServerScreen.refreshComponentsFiles (#2322).
     public static boolean installRedirectLibs(Context ctx, File imagefs) {
         final String ASSET_TAR = "redirect.tzst";          // ➊  add this to assets/
+        // Morpheus: GameNative's libredirect is proprietary and not shipped; runtime packs are
+        // built for this app's own paths instead, so a missing archive is not an error.
+        if (!app.morpheus.runtime.BundledAssets.INSTANCE.has(ctx, ASSET_TAR)) {
+            Log.i("ImageFsInstaller", "no redirect libraries bundled; runtime packs use native paths");
+            return true;
+        }
         // ➋  Unpack straight into imagefs, preserving relative paths.
         try (InputStream in  = ctx.getAssets().open(ASSET_TAR)) {
             TarCompressorUtils.extract(
@@ -221,7 +227,7 @@ public abstract class ImageFsInstaller {
         if (!installRedirectLibs(ctx, imagefs)) return;
 
         // Extract extras.tzst - download from server for modern variant, use bundled assets for legacy
-        if (app.gamenative.BuildConfig.MODERN_ANDROID) {
+        if (app.gamenative.BuildConfig.MODERN_ANDROID || !app.morpheus.runtime.BundledAssets.INSTANCE.has(ctx, "extras.tzst")) {
             try {
                 // Modern variant: download and extract
                 java.io.File extrasFile = ContainerFilesDownloaderKt.ensureContainerFileAvailableBlocking(

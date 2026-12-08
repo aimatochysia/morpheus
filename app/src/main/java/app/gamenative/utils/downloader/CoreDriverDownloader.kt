@@ -57,7 +57,7 @@ object CoreDriverDownloader {
             ?: throw Exception("Core driver $componentId not found in $CORE_DRIVERS_MANIFEST_FILE")
 
         // Legacy variant: use bundled assets
-        if (!BuildConfig.MODERN_ANDROID) {
+        if (!BuildConfig.MODERN_ANDROID && app.morpheus.runtime.BundledAssets.has(context, componentName)) {
             Timber.d("Legacy variant: Core driver $componentName will be extracted from bundled assets")
             return@withContext null
         }
