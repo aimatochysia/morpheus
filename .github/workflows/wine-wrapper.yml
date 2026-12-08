@@ -50,13 +50,15 @@ jobs:
           mkdir -p root/data/data/app.morpheus/files/imagefs
           zstd -dc userland/imagefs-userland-aarch64.tzst | tar -C root/data/data/app.morpheus/files/imagefs -xf -
           ls root/data/data/app.morpheus/files/imagefs/usr/lib | head -50
-      - name: Fetch upstream Wine 11.3 and llvm-mingw
+      - name: Fetch Wine 11.3 source and llvm-mingw
+        env:
+          TOKEN: ${{ github.token }}
         run: |
-          # Source of the Wine 11.3 bionic port, pinned. Its base differs from upstream's tag, so the
-          # Android patches only apply to this tree. See runtime/wine/README.md.
-          git init -q wine-src
-          git -C wine-src remote add origin https://github.com/GameNative/wine.git
-          git -C wine-src fetch -q --depth 1 origin f3761dbd0f86f0c79be444d379255a42b2ae4f52
+          # Morpheus' own copy of the Wine 11.3 bionic port, on branch wine-11.3-bionic, pinned.
+          # See runtime/wine/README.md.
+          git init -q --object-format=sha256 wine-src
+          git -C wine-src remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git -C wine-src fetch -q --depth 1 --no-tags origin dabe0290a58c2d8c186273e85f6267acb01b4ad7eee58cc0c52d805cca6da891
           git -C wine-src checkout -q FETCH_HEAD
           v=20250920
           curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
