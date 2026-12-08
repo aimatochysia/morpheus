@@ -17,6 +17,7 @@ them out (see [FORK.md](FORK.md)) and builds what it can from source with
 | `libxconnectorpatch.so` | `cpp/xconnectorpatch` | X connector fast path |
 | `libasurface_renderer.so`, `libahbimage.so` | `cpp/asurfacerenderer` | AHardwareBuffer presentation |
 | `libgnaffinity.so` | `cpp/gnaffinity` | big-core thread pinning |
+| `libhook_impl.so`, `libmain_hook.so`, `libfile_redirect_hook.so`, `libgsl_alloc_hook.so` | adrenotools (built as its dependencies) | custom driver loading hooks |
 | `libsnappyjava.so` | `snappy-java/upstream/android` | Steam depot cache compression |
 | `libc++_shared.so` | NDK | C++ runtime |
 
@@ -37,6 +38,5 @@ JNI signatures.
 | `libgnoverlay.so`, `lib7zx.so`, `libgndownload.so` | source here (`gnoverlay`, `sevenzx`, `gn-download` Rust) | wire into the build next |
 | `libpulse*`, `libsndfile`, `libltdl` | third-party, not in tree | build PulseAudio 13 for Android in the runtime pack build |
 | `libproot*.so` | source here | not needed with the bionic launcher; revisit if glibc containers are kept |
-| `libhook_impl`, `libmain_hook`, `libdummyvk` | adrenotools test/hook helpers | come from adrenotools `container/` if needed |
 | `libxrimmersive.so`, `libopenxr_loader.so` | Quest XR only | out of scope for tablets |
 | `libfossilize_*`, `liblsfg-vk-layer.so`, `libcomet.so`, `libpatchelf.so`, `libgamenative_dns_v4mapped.so` | mixed | review one by one |
