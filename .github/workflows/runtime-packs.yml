@@ -102,8 +102,88 @@ jobs:
           name: pack-fex
           path: out/
 
+  steam-emu:
+    # Steamworks emulation for owned games played without the Steam client, and the helper tools
+    # the app expects in extras.tzst. Upstream release binaries, repacked unchanged:
+    #   gbe_fork (LGPL-3.0, https://github.com/Detanup01/gbe_fork): ColdClient loader + tools
+    #   Steamless (atom0s, https://github.com/atom0s/Steamless): removes SteamStub DRM
+    #   Wine Mono (MIT/LGPL, https://gitlab.winehq.org/mono/wine-mono): .NET for Wine 11.3
+    runs-on: ubuntu-latest
+    env:
+      GBE_TAG: release-2026_09_27
+      WINE_MONO: "11.0.0"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch upstream releases
+        run: |
+          sudo apt-get install -y -qq zstd p7zip-full unzip >/dev/null
+          asset() { gh api "repos/$1/releases/$2" --jq ".assets[] | select(.name|test(\"$3\")) | .browser_download_url" | head -1; }
+          gbe=$(asset Detanup01/gbe_fork "tags/$GBE_TAG" '^emu-win-release\\.7z$'); echo "gbe: $gbe"
+          curl -fsSL -o gbe.7z "$gbe"
+          sl=$(asset atom0s/Steamless latest '\\.zip$'); echo "steamless: $sl"
+          curl -fsSL -o steamless.zip "$sl"
+          curl -fsSL -o wine-mono.msi "https://dl.winehq.org/wine/wine-mono/$WINE_MONO/wine-mono-$WINE_MONO-x86.msi"
+          sha256sum gbe.7z steamless.zip wine-mono.msi | tee sources.sha256
+          7z x -y -ogbe gbe.7z >/dev/null
+          unzip -q -o steamless.zip -d steamless
+          find gbe -maxdepth 4 | sort | head -80
+      - name: Pack
+        run: |
+          set -e
+          steam="home/xuser/.wine/drive_c/Program Files (x86)/Steam"
+          exp=$(dirname "$(find gbe -path '*steamclient_experimental*' -name steamclient_loader_x64.exe | head -1)")
+          test -d "$exp"
+          mkdir -p emu/"$steam" extras/opt/mono-gecko-offline extras/Steamless out
+          for f in steamclient.dll steamclient64.dll steamclient_loader_x32.exe steamclient_loader_x64.exe GameOverlayRenderer.dll GameOverlayRenderer64.dll; do
+            src=$(find "$exp" -iname "$f" | head -1)
+            if [ -n "$src" ]; then cp "$src" emu/"$steam/$f"; else echo "::warning::$f not in gbe_fork release"; fi
+          done
+          if [ -d "$exp/extra_dlls" ]; then cp -r "$exp/extra_dlls" emu/"$steam/"; fi
+          gi=$(find gbe -iname 'generate_interfaces*x64*.exe' | head -1); test -n "$gi"
+          cp "$gi" extras/generate_interfaces_file.exe
+          cp -r steamless/*/. extras/Steamless/ 2>/dev/null || cp -r steamless/. extras/Steamless/
+          test -f extras/Steamless/Steamless.CLI.exe
+          cp wine-mono.msi "extras/opt/mono-gecko-offline/wine-mono-$WINE_MONO-x86.msi"
+          find emu extras -type f | sort
+          tar -C emu -cf - . | zstd -19 -T0 -o "out/steam-emu-gbe-${GBE_TAG#release-}.tzst"
+          tar -C extras -cf - . | zstd -19 -T0 -o out/container_files--extras.tzst
+          cp sources.sha256 out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-steam-emu
+          path: out/
+
+  helpers:
+    # winhandler.exe and wfm.exe (runtime/winhandler), as container_pattern_common: the app
+    # extracts it into every container.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Build
+        run: |
+          sudo apt-get install -y -qq zstd >/dev/null
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          PATH="$HOME/llvm-mingw/bin:$PATH" bash morpheus/runtime/winhandler/build.sh helpers
+          d="pack/home/xuser/.wine/drive_c/windows"; mkdir -p "$d" out
+          cp helpers/winhandler.exe helpers/wfm.exe "$d/"
+          tar -C pack -cf - . | zstd -19 -T0 -o out/container_files--container_pattern_common_morpheus1.tzst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-helpers
+          path: out/
+
   sign:
-    needs: [dxvk, box64, fex]
+    needs: [dxvk, box64, fex, steam-emu, helpers]
     runs-on: ubuntu-latest
     steps:
       - name: Check out ReleaseConfig (SHA-256 repository)

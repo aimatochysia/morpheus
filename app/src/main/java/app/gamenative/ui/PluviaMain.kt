@@ -209,7 +209,7 @@ private var steamUpdateDeferred: CompletableDeferred<Boolean>? = null
 const val REAL_STEAM_CLIENT_ARCHIVE = "steamhost-20261204.tzst"
 
 /** gbe_fork release-2026_09_27 experimental steamclient + ColdClientLoader, plus StubDRM64; see SteamUtils.replaceSteamclientDll. */
-const val STEAM_EMULATOR_ARCHIVE = "experimental-drm-20261029.tzst"
+const val STEAM_EMULATOR_ARCHIVE = "steam-emu-gbe-2026_09_27.tzst" // gbe_fork ColdClient, runtime-packs.yml
 
 private fun NavHostController.navigateFromLoginIfNeeded(
     targetRoute: String,
