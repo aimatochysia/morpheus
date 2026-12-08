@@ -139,13 +139,13 @@ android {
         create("legacy") {
             dimension = "androidApi"
             targetSdk = 28
-            ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            ndk.abiFilters += listOf("arm64-v8a") // Box64 and adrenotools are arm64-only; every target tablet is arm64
             buildConfigField("boolean", "MODERN_ANDROID", "false")
         }
         create("legacyXr") {
             dimension = "androidApi"
             targetSdk = 28
-            ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            ndk.abiFilters += listOf("arm64-v8a") // Box64 and adrenotools are arm64-only; every target tablet is arm64
             buildConfigField("boolean", "MODERN_ANDROID", "false")
             buildConfigField("boolean", "XR_BUILD", "true")
             manifestPlaceholders["screenOrientation"] = "landscape"
