@@ -17,6 +17,7 @@ on:
     paths:
       - ".github/workflows/runtime-assemble.yml"
       - "runtime/assemble/**"
+      - "runtime/winhandler/**"
 
 permissions:
   contents: read
@@ -45,6 +46,21 @@ jobs:
           if [ -n "$v" ]; then sudo apt-get install -y -qq --install-recommends "winehq-devel=$v" "wine-devel=$v" "wine-devel-amd64=$v" "wine-devel-i386=$v"
           else sudo apt-get install -y -qq --install-recommends winehq-devel; fi
           wine --version | tee wine-version.txt
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Build winhandler.exe and wfm.exe
+        run: |
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          PATH="$HOME/llvm-mingw/bin:$PATH" bash morpheus/runtime/winhandler/build.sh helpers
       - name: Create the prefix
         run: |
           mkdir -p c
@@ -57,6 +73,7 @@ jobs:
           # Device-side Wine must run its own update; host links mean nothing there.
           rm -f "$WINEPREFIX/.update-timestamp"
           rm -rf "$WINEPREFIX/dosdevices"
+          cp helpers/winhandler.exe helpers/wfm.exe "$WINEPREFIX/drive_c/windows/"
           du -sh "$WINEPREFIX"
           tar -C c -cf - .wine | xz -T0 -9 > prefixPack.txz
           ls -l prefixPack.txz
