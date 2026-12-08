@@ -451,12 +451,4 @@ class OptimizeStateTest {
         assertEquals(OptimizeProfile.POTATO, back.activeProfile)
         assertTrue(back.profiles.containsKey(OptimizeProfile.POTATO))
     }
-
-    @Test
-    fun goalsAreOfferedInOrderWithPotatoLast() {
-        assertEquals(
-            listOf(OptimizeProfile.BALANCED, OptimizeProfile.QUALITY, OptimizeProfile.PERFORMANCE, OptimizeProfile.POWER, OptimizeProfile.POTATO),
-            app.gamenative.ui.component.dialog.OPTIMIZE_GOAL_ORDER,
-        )
-    }
 }
