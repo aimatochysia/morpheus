@@ -115,3 +115,35 @@ jobs:
           name: wine-arm64ec
           path: out/
           retention-days: 30
+
+  wrapper:
+    needs: userland
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagefs-userland
+          path: userland
+      - name: Build the Vulkan wrapper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd ninja-build meson python3-mako python3-yaml python3-packaging glslang-tools bison flex pkg-config
+          mkdir -p root/data/data/app.morpheus/files/imagefs
+          zstd -dc userland/imagefs-userland-aarch64.tzst | tar -C root/data/data/app.morpheus/files/imagefs -xf -
+          export ANDROID_NDK="$ANDROID_NDK_ROOT"
+          bash morpheus/runtime/wrapper/build.sh root out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrapper
+          path: out/
+          retention-days: 30

@@ -1,0 +1,72 @@
+#!/bin/bash
+# Builds the bionic Vulkan wrapper ICD (leegao/bionic-vulkan-wrapper, a Mesa fork, MIT) for
+# Morpheus: libvulkan_wrapper.so plus its ICD json, against the Morpheus userland for X11 WSI.
+# The wrapper runs on the device's own Vulkan driver (Mali on the target tablets) and decodes
+# BC textures that Mali can't sample.
+#
+# Usage: build.sh <userland-root> <out-dir>    (needs ANDROID_NDK)
+set -euo pipefail
+root="$(realpath "$1")"; out="$(realpath -m "$2")"
+prefix=/data/data/app.morpheus/files/imagefs/usr
+deps="$root$prefix"
+TC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+API=28
+work="$PWD/wrapper-work"; mkdir -p "$work"; cd "$work"
+
+git clone -q --depth 1 --branch wrapper https://github.com/leegao/bionic-vulkan-wrapper.git mesa
+git -C mesa rev-parse HEAD | tee "$out-commit.txt" || true
+
+# SPIRV-Tools from Khronos sources instead of the static libraries checked into the fork.
+git clone -q --depth 1 --branch vulkan-sdk-1.4.321.0 https://github.com/KhronosGroup/SPIRV-Tools.git
+git clone -q --depth 1 --branch vulkan-sdk-1.4.321.0 https://github.com/KhronosGroup/SPIRV-Headers.git SPIRV-Tools/external/spirv-headers
+cmake -S SPIRV-Tools -B spirv-build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API -DANDROID_STL=c++_static \
+  -DSPIRV_SKIP_TESTS=ON -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_WERROR=OFF
+cmake --build spirv-build --target SPIRV-Tools-static SPIRV-Tools-opt
+wl=mesa/src/vulkan/wrapper
+rm -rf "$wl/lib" "$wl/include/spirv-tools"
+mkdir -p "$wl/lib" "$wl/include"
+cp spirv-build/source/libSPIRV-Tools.a spirv-build/source/opt/libSPIRV-Tools-opt.a "$wl/lib/"
+cp -r SPIRV-Tools/include/spirv-tools "$wl/include/"
+
+cat > cross.txt <<CROSS
+[binaries]
+c = '$TC/bin/aarch64-linux-android$API-clang'
+cpp = '$TC/bin/aarch64-linux-android$API-clang++'
+ar = '$TC/bin/llvm-ar'
+strip = '$TC/bin/llvm-strip'
+pkg-config = '/usr/bin/pkg-config'
+
+[properties]
+needs_exe_wrapper = true
+pkg_config_libdir = ['$deps/lib/pkgconfig', '$deps/share/pkgconfig']
+sys_root = '$root'
+
+[built-in options]
+c_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
+cpp_link_args = ['-Wl,-z,max-page-size=16384', '-static-libstdc++']
+
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'armv8'
+endian = 'little'
+CROSS
+
+export PKG_CONFIG_SYSROOT_DIR="$root"
+meson setup mesa-build mesa --cross-file cross.txt \
+  --prefix "$prefix" --libdir lib -Dbuildtype=release \
+  -Dplatforms=x11 -Dvulkan-drivers=wrapper -Dgallium-drivers= \
+  -Dopengl=false -Dglx=disabled -Degl=disabled -Dgbm=disabled -Dgles1=disabled -Dgles2=disabled \
+  -Dllvm=disabled -Dshared-llvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled \
+  -Dzstd=disabled -Dxmlconfig=disabled -Dexpat=disabled \
+  -Dplatform-sdk-version=$API -Dandroid-stub=true
+ninja -C mesa-build
+DESTDIR="$work/dest" ninja -C mesa-build install
+
+mkdir -p "$out"
+base="$work/dest/data/data/app.morpheus/files/imagefs"
+find "$base" -type f | sed "s#$base/##"
+tar -C "$base" -cf - usr/lib/libvulkan_wrapper.so usr/share/vulkan/icd.d \
+  | zstd -19 -T0 -o "$out/graphics_driver--wrapper-morpheus.tzst"
