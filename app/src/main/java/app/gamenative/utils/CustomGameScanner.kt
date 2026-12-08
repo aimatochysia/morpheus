@@ -117,6 +117,12 @@ object CustomGameScanner {
                 .filterNot { it.contains("/Android/data/") }
                 .forEach { roots.add(File(it, "CustomGames").absolutePath) }
             roots.add(File(DownloadService.baseDataDirPath, "CustomGames").absolutePath)
+            // Morpheus: every folder unzipped into the shared Morpheus folder shows up as a game.
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+                android.os.Environment.isExternalStorageManager()
+            ) {
+                roots.add(app.morpheus.files.SharedFolder.path().absolutePath)
+            }
             return roots.toList()
         }
 
@@ -130,6 +136,11 @@ object CustomGameScanner {
      */
     fun ensureDefaultFolderExists() {
         Timber.tag("CustomGameScanner").d("Ensuring default CustomGames folder exists")
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+            android.os.Environment.isExternalStorageManager()
+        ) {
+            runCatching { app.morpheus.files.SharedFolder.path().mkdirs() }
+        }
 
         try {
             // Use the same logic as defaultRootPath to ensure consistency
@@ -631,8 +642,11 @@ object CustomGameScanner {
      * Whether [folderPath] is inside an app-managed CustomGames root and therefore ours to
      * delete when the game is removed, unlike folders mapped in place.
      */
-    fun isManagedFolder(folderPath: String): Boolean =
-        scanRootPaths.any { folderPath.startsWith("$it/") }
+    fun isManagedFolder(folderPath: String): Boolean {
+        // Morpheus: the shared folder holds the user's own files; removing a game never deletes them.
+        val shared = app.morpheus.files.SharedFolder.path().absolutePath
+        return scanRootPaths.filter { it != shared }.any { folderPath.startsWith("$it/") }
+    }
 
     /** Manually added folders plus every immediate subfolder of the scan roots. */
     private fun candidateFolders(): Set<String> {
