@@ -30,7 +30,8 @@ wl=mesa/src/vulkan/wrapper
 rm -rf "$wl/lib" "$wl/include/spirv-tools"
 mkdir -p "$wl/lib" "$wl/include"
 cp spirv-build/source/libSPIRV-Tools.a spirv-build/source/opt/libSPIRV-Tools-opt.a "$wl/lib/"
-cp -r SPIRV-Tools/include/spirv-tools "$wl/include/"
+# The fork includes <spirv-tools/spirv-tools/optimizer.hpp>, i.e. the whole include/ dir as spirv-tools/.
+cp -r SPIRV-Tools/include "$wl/include/spirv-tools"
 
 cat > cross.txt <<CROSS
 [binaries]
