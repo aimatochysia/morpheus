@@ -23,10 +23,13 @@ Nothing is published yet: hael asked for no releases until the app is fully usab
 | Wine/Proton (x86_64, WoW64) | Wine 10 / Proton 9 sources | built for the same prefix |
 | `box86_64/box64-<ver>-bionic.tzst` | Box64 (MIT) | Android build |
 | `dxwrapper/dxvk-2.x.tzst` | DXVK (zlib) | DX9-11 to Vulkan; VKD3D only if DX12 is ever wanted |
-| `graphics_driver/wrapper-*.tzst` | open bionic Vulkan wrapper (leegao) | uses the tablet's Mali driver; Vortek is closed source and is dropped |
+| `graphics_driver/wrapper-*.tzst` | [leegao/bionic-vulkan-wrapper](https://github.com/leegao/bionic-vulkan-wrapper) (Mesa fork, `src/vulkan/wrapper`, MIT), branch `wrapper` | uses the tablet's own Mali driver |
+| BCn layer | [leegao/bcn_layer](https://github.com/leegao/bcn_layer) (MIT) | Mali has no BC texture support; this decodes BC1-7 on the GPU. Needed by most DirectX games on Mali |
 | Turnip packs | Mesa (MIT) | only for Snapdragon devices |
 | `wincomponents/*.tzst` | Wine builtins plus redistributable runtimes | `direct3d`, `xaudio`, `vcrun2022`, `openal` first; Microsoft redistributables are downloaded from Microsoft at install time, not re-hosted |
 | `container_pattern_*.tzst`, `extras.tzst` | Morpheus's own default Wine prefix | |
+
+Vortek: only its Wine-side client is open source ([brunodev85/vortek](https://github.com/brunodev85/vortek), LGPL-2.1); the app-side `libvortekrenderer.so` is not, so Vortek stays out.
 
 Not carried over: Adreno vendor driver zips (Qualcomm, proprietary), `steam.tzst` with the
 proprietary `libsteambootstrap` (offline play goes through Steamworks emulation instead),
