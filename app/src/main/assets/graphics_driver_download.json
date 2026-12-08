@@ -136,6 +136,11 @@
       "id": "libvulkan_wrapper",
       "name": "libvulkan_wrapper.tar.xz",
       "url": "https://downloads.gamenative.invalid/graphics_driver/libvulkan_wrapper.tar.xz"
+    },
+    {
+      "id": "wrapper-morpheus",
+      "name": "wrapper-morpheus.tzst",
+      "url": "https://github.com/aimatochysia/morpheus/releases/download/runtime-1/graphics_driver--wrapper-morpheus.tzst"
     }
   ]
 }

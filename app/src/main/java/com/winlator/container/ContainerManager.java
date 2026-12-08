@@ -382,6 +382,14 @@ public class ContainerManager {
     }
 
     public boolean extractContainerPatternFile(String wineVersion, ContentsManager contentsManager, File containerDir, OnExtractFileListener onExtractFileListener) {
+        // Morpheus's Wine is a downloaded content package: install it before resolving its path.
+        try {
+            app.morpheus.runtime.MorpheusWine.ensureInstalledBlocking(context, wineVersion);
+            contentsManager.syncContents();
+        } catch (Exception e) {
+            Log.e("Extraction", "Could not install " + wineVersion, e);
+            return false;
+        }
         WineInfo wineInfo = WineInfo.fromIdentifier(context, contentsManager, wineVersion);
         if (WineInfo.isMainWineVersion(wineVersion)) {
             Log.d("Extraction", "extracting container_pattern_gamenative.tzst");
