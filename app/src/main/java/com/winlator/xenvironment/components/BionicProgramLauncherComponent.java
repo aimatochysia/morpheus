@@ -921,7 +921,7 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
         if (profile != null) {
             contentsManager.applyContent(profile);
         } else {
-            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, context.getAssets(), "box86_64/box64-" + box64Version + "-bionic.tzst", rootDir);
+            app.morpheus.runtime.RuntimePacks.extractTzst(context, "box86_64/box64-" + box64Version + "-bionic.tzst", rootDir);
         }
 
         // Update the metadata so the container knows which version is installed.
