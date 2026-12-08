@@ -19,7 +19,7 @@ permissions:
   actions: read
 
 env:
-  # Last good userland build; update when the userland changes.
+  # Userland build to use; update when the userland changes (the wrapper needs one with libdrm).
   USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48022909978' }}
 
 jobs:
