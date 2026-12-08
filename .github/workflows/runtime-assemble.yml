@@ -24,7 +24,7 @@ permissions:
 
 env:
   USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48042918844' }}
-  WINE_RUN_ID: ${{ inputs.wine_run_id || '48066343201' }}
+  WINE_RUN_ID: ${{ inputs.wine_run_id || '48074793749' }}
 
 jobs:
   prefix:
