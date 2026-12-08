@@ -1,0 +1,33 @@
+# Runtime packs
+
+The app is only a launcher: Linux userland, Wine, Box64, DXVK, GPU drivers and Windows
+components come as runtime packs. GameNative served them from its own servers and bundled
+some in the APK; Morpheus left all of them out and must build its own from open sources.
+
+## Where the app gets them
+
+Every pack is a file of the GitHub release `runtime-1` of this repository (see
+`ReleaseConfig.RUNTIME_TAG`), with a minisign signature `<file>.minisig` made with the
+project key. `SteamService.fetchFileWithFallback` downloads both, verifies the signature
+while streaming the file, and refuses anything unsigned. Folders in names become `--`
+(`dxwrapper/dxvk-2.7.1.tzst` → `dxwrapper--dxvk-2.7.1.tzst`).
+
+Nothing is published yet: hael asked for no releases until the app is fully usable, so the
+`runtime-1` release is created only with hael's go-ahead.
+
+## Minimum set for the target games (DX11, Mali tablets)
+
+| Pack | Built from | Notes |
+|---|---|---|
+| `imagefs_bionic.txz` | Linux userland for Android bionic (Termux-style packages) | prefix `/data/data/app.morpheus/files/imagefs`, so no path-redirect library is needed |
+| Wine/Proton (x86_64, WoW64) | Wine 10 / Proton 9 sources | built for the same prefix |
+| `box86_64/box64-<ver>-bionic.tzst` | Box64 (MIT) | Android build |
+| `dxwrapper/dxvk-2.x.tzst` | DXVK (zlib) | DX9-11 to Vulkan; VKD3D only if DX12 is ever wanted |
+| `graphics_driver/wrapper-*.tzst` | open bionic Vulkan wrapper (leegao) | uses the tablet's Mali driver; Vortek is closed source and is dropped |
+| Turnip packs | Mesa (MIT) | only for Snapdragon devices |
+| `wincomponents/*.tzst` | Wine builtins plus redistributable runtimes | `direct3d`, `xaudio`, `vcrun2022`, `openal` first; Microsoft redistributables are downloaded from Microsoft at install time, not re-hosted |
+| `container_pattern_*.tzst`, `extras.tzst` | Morpheus's own default Wine prefix | |
+
+Not carried over: Adreno vendor driver zips (Qualcomm, proprietary), `steam.tzst` with the
+proprietary `libsteambootstrap` (offline play goes through Steamworks emulation instead),
+Gamescope, NeuralScale, EA/Ubisoft/Rockstar helper archives.
