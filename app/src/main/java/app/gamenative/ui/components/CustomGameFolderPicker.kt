@@ -216,13 +216,33 @@ fun rememberCustomGameFolderPicker(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // Morpheus: with all-files access, use the Windows-style picker that remembers recent and
+    // favorite folders; otherwise fall back to Android's document picker.
+    var morpheusPickerOpen by rememberSaveable { mutableStateOf(false) }
+    if (morpheusPickerOpen) {
+        app.morpheus.files.FolderPickerDialog(
+            title = context.getString(R.string.custom_game_folder_picker_title),
+            onPick = { path ->
+                morpheusPickerOpen = false
+                currentOnPathSelected(path)
+            },
+            onDismiss = {
+                morpheusPickerOpen = false
+                onCancel()
+            },
+        )
+    }
+
     return remember {
         CustomGameFolderPicker(
             launchPicker = {
                 pendingUri = null
-                pickerLauncher.launch(null)
+                if (hasAllFilesAccess()) morpheusPickerOpen = true else pickerLauncher.launch(null)
             },
         )
     }
 }
+
+private fun hasAllFilesAccess(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()
 
