@@ -381,14 +381,19 @@ public class ContainerManager {
         }
     }
 
+    /** Morpheus: why the last container setup failed, shown in the error dialog. */
+    public static volatile String lastCreateError;
+
     public boolean extractContainerPatternFile(String wineVersion, ContentsManager contentsManager, File containerDir, OnExtractFileListener onExtractFileListener) {
         if (WineInfo.isMainWineVersion(wineVersion)) wineVersion = app.morpheus.runtime.MorpheusWine.IDENTIFIER;
+        lastCreateError = null;
         // Morpheus's Wine is a downloaded content package: install it before resolving its path.
         try {
             app.morpheus.runtime.MorpheusWine.ensureInstalledBlocking(context, wineVersion);
             contentsManager.syncContents();
         } catch (Exception e) {
             Log.e("Extraction", "Could not install " + wineVersion, e);
+            lastCreateError = "Could not install " + wineVersion + ": " + e.getMessage();
             return false;
         }
         WineInfo wineInfo = WineInfo.fromIdentifier(context, contentsManager, wineVersion);
@@ -457,6 +462,7 @@ public class ContainerManager {
 
             if (!result) {
                 result = extractPrefixPack(wineInfo.path, containerDir);
+                if (!result) lastCreateError = "No usable prefixPack in " + wineInfo.path;
             }
 
             if (result) {

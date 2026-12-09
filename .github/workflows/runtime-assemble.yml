@@ -73,6 +73,14 @@ jobs:
           # Device-side Wine must run its own update; host links mean nothing there.
           rm -f "$WINEPREFIX/.update-timestamp"
           rm -rf "$WINEPREFIX/dosdevices"
+          # Drop the host's x86_64 Windows DLLs (1.4 GB, wrong architecture for arm64ec). The
+          # device's Wine reinstalls its own builtin DLLs on the first start (no .update-timestamp).
+          for d in system32 syswow64 winsxs; do
+            find "$WINEPREFIX/drive_c/windows/$d" -type f \( -iname '*.dll' -o -iname '*.exe' -o -iname '*.drv' \
+              -o -iname '*.sys' -o -iname '*.ocx' -o -iname '*.cpl' -o -iname '*.acm' -o -iname '*.ax' \
+              -o -iname '*.tlb' -o -iname '*.com' -o -iname '*.ds' -o -iname '*.msstyles' -o -iname '*.vxd' \
+              -o -iname '*.dll16' -o -iname '*.exe16' -o -iname '*.mod' -o -iname '*.manifest' \) -delete
+          done
           cp helpers/winhandler.exe helpers/wfm.exe "$WINEPREFIX/drive_c/windows/"
           du -sh "$WINEPREFIX"
           tar -C c -cf - .wine | xz -T0 -9 > prefixPack.txz

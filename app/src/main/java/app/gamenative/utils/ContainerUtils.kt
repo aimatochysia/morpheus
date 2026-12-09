@@ -1222,7 +1222,8 @@ object ContainerUtils {
                 Timber.e("Failed to create container for $containerId after cleanup attempt (free space $freeMb MB)")
                 throw ContainerCreationException(
                     "Failed to create container $containerId: directory ${containerDir.absolutePath} " +
-                        "exists=${containerDir.exists()}, writable root=${rootDir.canWrite()}, free space $freeMb MB",
+                        "exists=${containerDir.exists()}, writable root=${rootDir.canWrite()}, free space $freeMb MB" +
+                        (com.winlator.container.ContainerManager.lastCreateError?.let { "\nCause: $it" } ?: ""),
                 )
             }
         }
