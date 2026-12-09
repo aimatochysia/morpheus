@@ -1,0 +1,238 @@
+# Builds Morpheus's runtime packs from upstream open-source releases and signs them with the
+# project minisign key. Packs are kept as a workflow artifact only: publishing them to the
+# runtime-1 release is a separate, manual step (none until the app is usable).
+name: Runtime packs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/runtime-packs.yml"
+      - "runtime/**"
+
+permissions:
+  contents: read
+
+jobs:
+  dxvk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repackage DXVK
+        env:
+          DXVK: "2.7.1"
+        run: |
+          sudo apt-get install -y -qq zstd
+          curl -fsSL -o dxvk.tar.gz "https://github.com/doitsujin/dxvk/releases/download/v$DXVK/dxvk-$DXVK.tar.gz"
+          tar xzf dxvk.tar.gz
+          mkdir -p pack/system32 pack/syswow64 out
+          cp dxvk-$DXVK/x64/*.dll pack/system32/
+          cp dxvk-$DXVK/x32/*.dll pack/syswow64/
+          tar -C pack -cf - . | zstd -19 -T0 -o "out/dxwrapper--dxvk-$DXVK.tzst"
+          tar -I zstd -tvf "out/dxwrapper--dxvk-$DXVK.tzst"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-dxvk
+          path: out/
+
+  box64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Box64 for Android (bionic) and WowBox64
+        env:
+          BOX64: "0.4.2"
+        run: |
+          sudo apt-get install -y -qq zstd ninja-build
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          export PATH="$HOME/llvm-mingw/bin:$PATH"
+          git clone --depth 1 --branch "v$BOX64" https://github.com/ptitSeb/box64.git
+          cmake -S box64 -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 \
+            -DANDROID=1 -DARM_DYNAREC=ON -DBAD_SIGNAL=ON -DWOW64=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          cmake --build build --target box64 wowbox64
+          mkdir -p pack/usr/bin wow out
+          "$ANDROID_NDK_LATEST_HOME"/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip -o pack/usr/bin/box64 build/box64
+          chmod 755 pack/usr/bin/box64
+          file pack/usr/bin/box64
+          tar -C pack -cf - . | zstd -19 -T0 -o "out/box86_64--box64-$BOX64-bionic.tzst"
+          # WowBox64 runs 32-bit x86 code inside Wine's WoW64 (extracted into system32).
+          dll=$(find build -name wowbox64.dll | head -1); test -n "$dll"
+          llvm-strip -o wow/wowbox64.dll "$dll"; file wow/wowbox64.dll
+          tar -C wow -cf - . | zstd -19 -T0 -o "out/wowbox64--wowbox64-$BOX64.tzst"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-box64
+          path: out/
+
+  fex:
+    # FEX's ARM64EC and WoW64 DLLs: Wine arm64ec runs x86_64 code through libarm64ecfex.dll
+    # and 32-bit x86 through libwow64fex.dll (MIT).
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build FEX ARM64EC and WoW64 DLLs
+        env:
+          FEX: "2612"
+        run: |
+          sudo apt-get install -y -qq zstd ninja-build
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          export PATH="$HOME/llvm-mingw/bin:$PATH"
+          git clone -q --depth 1 --branch "FEX-$FEX" --recurse-submodules --shallow-submodules https://github.com/FEX-Emu/FEX.git
+          mkdir -p pack out
+          for triple in arm64ec-w64-mingw32 aarch64-w64-mingw32; do
+            cmake -S FEX -B "build-$triple" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE="$PWD/FEX/Data/CMake/toolchain_mingw.cmake" -DMINGW_TRIPLE=$triple \
+              -DENABLE_LTO=False -DENABLE_ASSERTIONS=False -DBUILD_TESTING=False \
+              -DCMAKE_INSTALL_PREFIX="$PWD/install-$triple" -DLLVM_MINGW="$HOME/llvm-mingw"
+            cmake --build "build-$triple"
+            cmake --install "build-$triple"
+          done
+          find install-* -name '*.dll' | tee dlls.txt
+          for d in libarm64ecfex.dll libwow64fex.dll; do
+            f=$(find install-* -name "$d" | head -1); test -n "$f"
+            llvm-strip -o "pack/$d" "$f"
+          done
+          ls -l pack
+          tar -C pack -cf - . | zstd -19 -T0 -o "out/fexcore--fexcore-$FEX.tzst"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-fex
+          path: out/
+
+  steam-emu:
+    # Steamworks emulation for owned games played without the Steam client, and the helper tools
+    # the app expects in extras.tzst. Upstream release binaries, repacked unchanged:
+    #   gbe_fork (LGPL-3.0, https://github.com/Detanup01/gbe_fork): ColdClient loader + tools
+    #   Steamless (atom0s, https://github.com/atom0s/Steamless): removes SteamStub DRM
+    #   Wine Mono (MIT/LGPL, https://gitlab.winehq.org/mono/wine-mono): .NET for Wine 11.3
+    runs-on: ubuntu-latest
+    env:
+      GBE_TAG: release-2026_09_27
+      WINE_MONO: "11.0.0"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch upstream releases
+        run: |
+          sudo apt-get install -y -qq zstd p7zip-full unzip >/dev/null
+          asset() { gh api "repos/$1/releases/$2" --jq ".assets[] | select(.name|test(\"$3\")) | .browser_download_url" | head -1; }
+          gh api "repos/Detanup01/gbe_fork/releases/tags/$GBE_TAG" --jq '.assets[].name'
+          gh api "repos/atom0s/Steamless/releases/latest" --jq '.tag_name, .assets[].name'
+          gbe=$(asset Detanup01/gbe_fork "tags/$GBE_TAG" '(?i)win.*release.*\\.(7z|zip)$'); echo "gbe: $gbe"
+          curl -fsSL -o gbe.7z "$gbe"
+          sl=$(asset atom0s/Steamless latest '\\.zip$'); echo "steamless: $sl"
+          curl -fsSL -o steamless.zip "$sl"
+          curl -fsSL -o wine-mono.msi "https://dl.winehq.org/wine/wine-mono/$WINE_MONO/wine-mono-$WINE_MONO-x86.msi"
+          sha256sum gbe.7z steamless.zip wine-mono.msi | tee sources.sha256
+          7z x -y -ogbe gbe.7z >/dev/null
+          unzip -q -o steamless.zip -d steamless
+          find gbe -maxdepth 4 | sort | head -80
+      - name: Pack
+        run: |
+          set -e
+          steam="home/xuser/.wine/drive_c/Program Files (x86)/Steam"
+          exp=$(dirname "$(find gbe -path '*steamclient_experimental*' -name steamclient_loader_x64.exe | head -1)")
+          test -d "$exp"
+          mkdir -p emu/"$steam" extras/opt/mono-gecko-offline extras/Steamless out
+          # The app names the 32-bit loader steamclient_loader_x32.exe.
+          cp "$exp/steamclient_loader_x86.exe" emu/"$steam/steamclient_loader_x32.exe"
+          for f in steamclient.dll steamclient64.dll steamclient_loader_x64.exe GameOverlayRenderer.dll GameOverlayRenderer64.dll; do
+            src=$(find "$exp" -iname "$f" | head -1)
+            if [ -n "$src" ]; then cp "$src" emu/"$steam/$f"; else echo "::warning::$f not in gbe_fork release"; fi
+          done
+          if [ -d "$exp/extra_dlls" ]; then cp -r "$exp/extra_dlls" emu/"$steam/"; fi
+          ls -la "$exp"; find gbe -iname '*.exe' -o -iname '*interfaces*' | sort
+          gi=$(find gbe -iname 'generate_interfaces_x64.exe' | head -1)
+          if [ -n "$gi" ]; then cp "$gi" extras/generate_interfaces_file.exe
+          else echo "::warning::generate_interfaces is not in this gbe_fork release"; fi
+          sldir=$(dirname "$(find steamless -name Steamless.CLI.exe | head -1)")
+          cp -r "$sldir"/. extras/Steamless/
+          test -f extras/Steamless/Steamless.CLI.exe
+          cp wine-mono.msi "extras/opt/mono-gecko-offline/wine-mono-$WINE_MONO-x86.msi"
+          find emu extras -type f | sort
+          tar -C emu -cf - . | zstd -19 -T0 -o "out/steam-emu-gbe-${GBE_TAG#release-}.tzst"
+          tar -C extras -cf - . | zstd -19 -T0 -o out/container_files--extras.tzst
+          cp sources.sha256 out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-steam-emu
+          path: out/
+
+  helpers:
+    # winhandler.exe and wfm.exe (runtime/winhandler), as container_pattern_common: the app
+    # extracts it into every container.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Build
+        run: |
+          sudo apt-get install -y -qq zstd >/dev/null
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          PATH="$HOME/llvm-mingw/bin:$PATH" bash morpheus/runtime/winhandler/build.sh helpers
+          d="pack/home/xuser/.wine/drive_c/windows"; mkdir -p "$d" out
+          cp helpers/winhandler.exe helpers/wfm.exe "$d/"
+          tar -C pack -cf - . | zstd -19 -T0 -o out/container_files--container_pattern_common_morpheus1.tzst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-helpers
+          path: out/
+
+  sign:
+    needs: [dxvk, box64, fex, steam-emu, helpers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ReleaseConfig (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pack-*
+          path: packs
+          merge-multiple: true
+      - name: Sign with minisign
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+          umask 077
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_SECRET_KEY" | tr -d '\r' > "$key"
+          # Accept the .key file as is, base64 of it, or only its key line.
+          if ! grep -q '^untrusted comment:' "$key"; then
+            if base64 -d "$key" 2>/dev/null | grep -q '^untrusted comment:'; then
+              base64 -d "$key" > "$key.dec" && mv "$key.dec" "$key"
+            else
+              { echo "untrusted comment: minisign encrypted secret key"; grep -v '^[[:space:]]*$' "$key"; } > "$key.fix" && mv "$key.fix" "$key"
+            fi
+          fi
+          echo "secret key file: $(wc -l < "$key") lines; key line starts $(sed -n 2p "$key" | cut -c1-6)"
+          for f in packs/*.tzst; do
+            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$f" -t "morpheus runtime $(basename "$f")"
+          done
+          rm -f "$key"
+          pub=$(grep -o 'MINISIGN_PUBLIC_KEY = "[^"]*"' app/src/main/java/app/morpheus/update/ReleaseConfig.kt | cut -d'"' -f2)
+          for f in packs/*.tzst; do minisign -V -P "$pub" -m "$f"; done
+          (cd packs && sha256sum *.tzst > SHA256SUMS && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-packs
+          path: packs/
+          retention-days: 30

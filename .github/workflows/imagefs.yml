@@ -1,0 +1,109 @@
+# Builds the Linux userland ("imagefs") for Morpheus from Termux package sources, compiled for
+# Morpheus's own prefix /data/data/app.morpheus/files/imagefs/usr, so nothing needs a path
+# redirect at run time. Output is a workflow artifact only.
+name: Imagefs (Termux userland)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/imagefs.yml"
+      - "runtime/imagefs/**"
+
+permissions:
+  contents: read
+
+env:
+  TERMUX_PACKAGES_COMMIT: 073642f54e6ac4e6ef5b6cd732386f91efc2e7ef
+
+jobs:
+  userland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" /usr/local/lib/android
+          df -h /
+      - name: Fetch termux-packages
+        run: |
+          # Pinned so cached builds stay valid; bump on purpose.
+          git init -q termux-packages
+          git -C termux-packages remote add origin https://github.com/termux/termux-packages.git
+          git -C termux-packages fetch -q --depth 1 origin "$TERMUX_PACKAGES_COMMIT"
+          git -C termux-packages checkout -q FETCH_HEAD
+          echo "$TERMUX_PACKAGES_COMMIT" > termux-packages-commit.txt
+      # Built packages live in /data (prefix and .built-packages list) when the builder runs
+      # with -m; keeping it makes later runs rebuild only what changed.
+      - name: Prepare /data for the builder
+        run: |
+          # run-docker.sh -m bind-mounts both; a missing host dir would be created root-owned.
+          sudo mkdir -p /data && sudo chown "$(id -u):$(id -g)" /data
+          mkdir -p "$HOME/.termux-build"
+      - name: Restore built packages
+        uses: actions/cache/restore@v4
+        with:
+          # The builder skips packages already built into /data, so the .debs must be cached too.
+          path: |
+            /data
+            termux-packages/output
+          key: termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}
+          restore-keys: |
+            termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-
+      - name: Set the Morpheus prefix
+        run: |
+          bash morpheus/runtime/imagefs/set-prefix.sh termux-packages/scripts/properties.sh
+          python3 morpheus/runtime/imagefs/patch-recipes.py termux-packages
+      - name: Build packages
+        run: |
+          cd termux-packages
+          pkgs=$(grep -v '^#' ../morpheus/runtime/imagefs/packages.txt | xargs)
+          # Source downloads (codeberg, sourceforge...) fail now and then; finished packages are
+          # kept in the builder container, so a retry continues where it stopped.
+          for attempt in 1 2 3; do
+            ./scripts/run-docker.sh -m ./build-package.sh -a aarch64 -o output $pkgs && exit 0
+            echo "::warning::build attempt $attempt failed, retrying"
+            sleep 60
+          done
+          exit 1
+      - name: Save built packages
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          # The builder skips packages already built into /data, so the .debs must be cached too.
+          path: |
+            /data
+            termux-packages/output
+          key: termux-data-v2-${{ env.TERMUX_PACKAGES_COMMIT }}-${{ hashFiles('morpheus/runtime/imagefs/**') }}-${{ github.run_id }}
+      - name: Assemble userland
+        run: |
+          mkdir -p root out
+          for d in termux-packages/output/*.deb; do
+            dpkg-deb -x "$d" root/
+          done
+          ls termux-packages/output > out/packages.txt
+          tar -C termux-packages/output -cf out/debs.tar .
+          cp termux-packages-commit.txt out/
+          # Debs install under the full path; the app extracts imagefs at files/imagefs.
+          base=root/data/data/app.morpheus/files/imagefs
+          test -d "$base/usr" || { echo "::error::prefix is not files/imagefs/usr"; find root -maxdepth 6 -type d | head; exit 1; }
+          sudo apt-get install -y -qq zstd
+          tar -C "$base" -cf - usr | zstd -19 -T0 -o out/imagefs-userland-aarch64.tzst
+          du -sh "$base/usr" out/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imagefs-userland
+          path: out/
+          retention-days: 30
+
+  # Wine and the Vulkan wrapper are built in wine-wrapper.yml against this artifact.

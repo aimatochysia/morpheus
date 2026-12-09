@@ -1,0 +1,159 @@
+# Puts the built pieces together into what the app downloads, and signs them:
+#   imagefs_bionic.txz          Termux userland + Vulkan wrapper + libandroid-sysvshm (extracted to files/imagefs)
+#   wine-11.3-arm64ec.wcp       Wine 11.3 arm64ec content package (profile.json, bin/, lib/, share/, prefixPack.txz)
+# Output is a workflow artifact only. Nothing is published as a release here.
+name: Runtime assemble
+
+on:
+  workflow_dispatch:
+    inputs:
+      userland_run_id:
+        description: "Imagefs (Termux userland) run id"
+        required: false
+      wine_run_id:
+        description: "Wine and wrapper run id"
+        required: false
+  push:
+    paths:
+      - ".github/workflows/runtime-assemble.yml"
+      - "runtime/assemble/**"
+      - "runtime/winhandler/**"
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48042918844' }}
+  WINE_RUN_ID: ${{ inputs.wine_run_id || '48074793749' }}
+
+jobs:
+  prefix:
+    timeout-minutes: 30
+    # A fresh Wine prefix made by x86_64 Wine of the same major version. On the device, Wine 11.3
+    # sees no .update-timestamp and runs its own prefix update, replacing the DLLs with its own.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install WineHQ devel
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo mkdir -pm755 /etc/apt/keyrings
+          curl -fsSL https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key
+          sudo curl -fsSL -o /etc/apt/sources.list.d/winehq-noble.sources https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
+          sudo apt-get update -qq
+          v=$(apt-cache madison winehq-devel | awk '{print $3}' | grep '^11\.3' | head -1 || true)
+          echo "winehq-devel candidates:"; apt-cache madison winehq-devel | head -5
+          if [ -n "$v" ]; then sudo apt-get install -y -qq --install-recommends "winehq-devel=$v" "wine-devel=$v" "wine-devel-amd64=$v" "wine-devel-i386=$v"
+          else sudo apt-get install -y -qq --install-recommends winehq-devel; fi
+          wine --version | tee wine-version.txt
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - name: Build winhandler.exe and wfm.exe
+        run: |
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+          PATH="$HOME/llvm-mingw/bin:$PATH" bash morpheus/runtime/winhandler/build.sh helpers
+      - name: Create the prefix
+        run: |
+          mkdir -p c
+          export WINEPREFIX="$PWD/c/.wine" WINEDLLOVERRIDES="mscoree,mshtml=" WINEDEBUG=-all
+          # Keep the X server up until every Wine process has exited, and never wait forever.
+          timeout 900 xvfb-run -a sh -c 'wineboot -i; timeout 300 wineserver -w' || echo "::warning::wineboot timed out"
+          wineserver -k || true
+          test -f "$WINEPREFIX/system.reg"
+          test -d "$WINEPREFIX/drive_c/windows/system32"
+          # Device-side Wine must run its own update; host links mean nothing there.
+          rm -f "$WINEPREFIX/.update-timestamp"
+          rm -rf "$WINEPREFIX/dosdevices"
+          # Drop the host's x86_64 Windows DLLs (1.4 GB, wrong architecture for arm64ec). The
+          # device's Wine reinstalls its own builtin DLLs on the first start (no .update-timestamp).
+          for d in system32 syswow64 winsxs; do
+            find "$WINEPREFIX/drive_c/windows/$d" -type f \( -iname '*.dll' -o -iname '*.exe' -o -iname '*.drv' \
+              -o -iname '*.sys' -o -iname '*.ocx' -o -iname '*.cpl' -o -iname '*.acm' -o -iname '*.ax' \
+              -o -iname '*.tlb' -o -iname '*.com' -o -iname '*.ds' -o -iname '*.msstyles' -o -iname '*.vxd' \
+              -o -iname '*.dll16' -o -iname '*.exe16' -o -iname '*.mod' -o -iname '*.manifest' \) -delete
+          done
+          cp helpers/winhandler.exe helpers/wfm.exe "$WINEPREFIX/drive_c/windows/"
+          du -sh "$WINEPREFIX"
+          tar -C c -cf - .wine | xz -T0 -9 > prefixPack.txz
+          ls -l prefixPack.txz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prefix
+          path: |
+            prefixPack.txz
+            wine-version.txt
+          retention-days: 7
+
+  assemble:
+    needs: prefix
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagefs-userland
+          path: in/userland
+          run-id: ${{ env.USERLAND_RUN_ID }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wine-arm64ec
+          path: in/wine
+          run-id: ${{ env.WINE_RUN_ID }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wrapper
+          path: in/wrapper
+          run-id: ${{ env.WINE_RUN_ID }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: prefix
+          path: in/prefix
+      - name: Assemble
+        run: |
+          sudo apt-get install -y -qq zstd xz-utils >/dev/null
+          ls -lR in | head -40
+          bash morpheus/runtime/assemble/assemble.sh in out
+      - name: Sign with minisign
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+          umask 077
+          key="$RUNNER_TEMP/minisign.key"
+          printf '%s\n' "$MINISIGN_SECRET_KEY" | tr -d '\r' > "$key"
+          if ! grep -q '^untrusted comment:' "$key"; then
+            { echo "untrusted comment: minisign encrypted secret key"; grep -v '^[[:space:]]*$' "$key"; } > "$key.fix" && mv "$key.fix" "$key"
+          fi
+          for f in out/*.txz out/*.wcp; do
+            printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m "$f" -t "morpheus runtime $(basename "$f")"
+          done
+          rm -f "$key"
+          pub=$(grep -o 'MINISIGN_PUBLIC_KEY = "[^"]*"' morpheus/app/src/main/java/app/morpheus/update/ReleaseConfig.kt | cut -d'"' -f2)
+          for f in out/*.txz out/*.wcp; do minisign -V -P "$pub" -m "$f"; done
+          (cd out && sha256sum *.txz *.wcp > SHA256SUMS && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-assembled
+          path: out/
+          retention-days: 30

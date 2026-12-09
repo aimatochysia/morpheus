@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_game_folder_picker_title">Choose a folder</string>
+    <string name="morpheus_work_offline_title">Work offline</string>
+    <string name="morpheus_work_offline_subtitle">Don\'t sign in to Steam when the app starts. Installed games run with the offline Steam setup, so you never need to sign in again and your PC\'s Steam is left alone.</string>
+    <string name="morpheus_hide_playing_title">Don\'t tell Steam what I\'m playing</string>
+    <string name="morpheus_hide_playing_subtitle">Games here won\'t close a game running on your PC, and the PC won\'t close games here. Playtime isn\'t counted on Steam.</string>
+</resources>

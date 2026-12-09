@@ -1,0 +1,17 @@
+# Termux packages in the Morpheus userland, built from source for the Morpheus prefix.
+# Their dependencies are built too. Wine links against the first group; the Vulkan wrapper
+# (Mesa, X11 WSI) also needs libdrm and the X extension libraries at the end.
+libx11
+libxext
+freetype
+fontconfig
+libgnutls
+pulseaudio
+sdl2
+vulkan-headers
+libandroid-shmem
+libandroid-sysv-semaphore
+libdrm
+libxshmfence
+libxrandr
+libxxf86vm

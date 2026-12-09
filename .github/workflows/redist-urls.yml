@@ -1,0 +1,37 @@
+# Checks that the Microsoft redistributable links built into the app
+# (app/src/main/java/app/morpheus/runtime/MicrosoftRedists.kt) still download a signed PE file.
+name: Redist URLs
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - app/src/main/java/app/morpheus/runtime/MicrosoftRedists.kt
+      - .github/workflows/redist-urls.yml
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        run: |
+          git init --object-format=sha256 -q src && cd src
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin "${{ github.sha }}" && git checkout -q FETCH_HEAD
+      - name: Download and inspect each installer
+        run: |
+          sudo apt-get install -y -qq osslsigncode >/dev/null
+          urls=$(grep -oE 'https://[^"]+' src/app/src/main/java/app/morpheus/runtime/MicrosoftRedists.kt)
+          fail=0
+          for u in $urls; do
+            rm -f f.exe
+            if ! curl -fsSL --max-time 300 -o f.exe "$u"; then echo "::error::download failed $u"; fail=1; continue; fi
+            size=$(stat -c %s f.exe)
+            magic=$(head -c2 f.exe)
+            signer=$(osslsigncode verify -in f.exe 2>/dev/null | grep -m1 'Subject:' || true)
+            echo "$u -> $size bytes, magic=$magic, $signer"
+            if [ "$magic" != "MZ" ] || ! echo "$signer" | grep -q "Microsoft"; then echo "::error::not a Microsoft-signed PE: $u"; fail=1; fi
+          done
+          exit $fail

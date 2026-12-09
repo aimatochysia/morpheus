@@ -1,0 +1,110 @@
+# Builds Wine and the Vulkan wrapper on top of a finished userland from the imagefs workflow,
+# so either can be rebuilt without recompiling the userland. Workflow artifacts only.
+name: Wine and wrapper
+
+on:
+  workflow_dispatch:
+    inputs:
+      userland_run_id:
+        description: "Run id of an Imagefs workflow run whose imagefs-userland artifact to use"
+        required: false
+  push:
+    paths:
+      - ".github/workflows/wine-wrapper.yml"
+      - "runtime/wine/**"
+      - "runtime/wrapper/**"
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  # Userland build to use; update when the userland changes (the wrapper needs one with libdrm).
+  USERLAND_RUN_ID: ${{ inputs.userland_run_id || '48042918844' }}
+
+jobs:
+  wine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagefs-userland
+          path: userland
+          run-id: ${{ env.USERLAND_RUN_ID }}
+          github-token: ${{ github.token }}
+      - name: Unpack userland as the build sysroot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd flex bison gettext autoconf automake libtool pkg-config \
+            libfreetype-dev libx11-dev libgnutls28-dev
+          mkdir -p root/data/data/app.morpheus/files/imagefs
+          zstd -dc userland/imagefs-userland-aarch64.tzst | tar -C root/data/data/app.morpheus/files/imagefs -xf -
+          ls root/data/data/app.morpheus/files/imagefs/usr/lib | head -50
+      - name: Fetch Wine 11.3 source and llvm-mingw
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          # Morpheus' own copy of the Wine 11.3 bionic port, on branch wine-11.3-bionic, pinned.
+          # See runtime/wine/README.md.
+          git init -q --object-format=sha256 wine-src
+          git -C wine-src remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git -C wine-src fetch -q --depth 1 --no-tags origin dabe0290a58c2d8c186273e85f6267acb01b4ad7eee58cc0c52d805cca6da891
+          git -C wine-src checkout -q FETCH_HEAD
+          v=20250920
+          curl -fsSL -o mingw.tar.xz "https://github.com/bylaws/llvm-mingw/releases/download/$v/llvm-mingw-$v-ucrt-ubuntu-22.04-x86_64.tar.xz"
+          mkdir -p "$HOME/llvm-mingw" && tar -C "$HOME/llvm-mingw" --strip-components=1 -xf mingw.tar.xz
+      - name: Build Wine
+        env:
+          LLVM_MINGW: /home/runner/llvm-mingw
+        run: |
+          export ANDROID_NDK="$ANDROID_NDK_ROOT"
+          ls "$ANDROID_NDK" >/dev/null
+          bash morpheus/runtime/wine/build-arm64ec.sh wine-src root out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wine-arm64ec
+          path: out/
+          retention-days: 30
+
+  wrapper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out Morpheus (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 morpheus
+          cd morpheus
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 --no-tags origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagefs-userland
+          path: userland
+          run-id: ${{ env.USERLAND_RUN_ID }}
+          github-token: ${{ github.token }}
+      - name: Build the Vulkan wrapper
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zstd ninja-build meson python3-mako python3-yaml python3-packaging glslang-tools bison flex pkg-config
+          mkdir -p root/data/data/app.morpheus/files/imagefs
+          zstd -dc userland/imagefs-userland-aarch64.tzst | tar -C root/data/data/app.morpheus/files/imagefs -xf -
+          export ANDROID_NDK="$ANDROID_NDK_ROOT"
+          bash morpheus/runtime/wrapper/build.sh root out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrapper
+          path: out/
+          retention-days: 30
