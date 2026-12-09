@@ -118,7 +118,7 @@ public class Container {
     /** Exposes the Android microphone to Wine/Proton as a capture device. Opt-in, off by default. */
     private boolean micEnabled = false;
     private String drives = DEFAULT_DRIVES;
-    private String wineVersion = WineInfo.MAIN_WINE_VERSION.identifier();
+    private String wineVersion = app.morpheus.runtime.MorpheusWine.IDENTIFIER;
     private boolean showFPS;
     private boolean launchImmersiveMode = app.gamenative.BuildConfig.XR_BUILD;
     private boolean launchRealSteam;
@@ -754,11 +754,19 @@ public class Container {
     }
 
     public String getWineVersion() {
-        return wineVersion;
+        return morpheusWine(wineVersion);
     }
 
     public void setWineVersion(String wineVersion) {
-        this.wineVersion = wineVersion;
+        this.wineVersion = morpheusWine(wineVersion);
+    }
+
+    /**
+     * Morpheus ships no built-in Wine (upstream's "main" wine-9.2 lived in the imagefs and its prefix
+     * on GameNative's server). Any container that would get it uses Morpheus's Wine package instead.
+     */
+    private static String morpheusWine(String wineVersion) {
+        return WineInfo.isMainWineVersion(wineVersion) ? app.morpheus.runtime.MorpheusWine.IDENTIFIER : wineVersion;
     }
 
     public File getConfigFile() {
@@ -982,7 +990,7 @@ public class Container {
     }
 
     public void loadData(JSONObject data) throws JSONException {
-        wineVersion = WineInfo.MAIN_WINE_VERSION.identifier();
+        wineVersion = app.morpheus.runtime.MorpheusWine.IDENTIFIER;
         dxwrapperConfig = "";
         checkObsoleteOrMissingProperties(data);
 
