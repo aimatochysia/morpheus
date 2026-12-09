@@ -17,5 +17,5 @@ jobs:
     needs: runtime
     uses: ./.github/workflows/release.yml
     with:
-      version: "0.0.1"
+      version: "0.0.2"
     secrets: inherit
