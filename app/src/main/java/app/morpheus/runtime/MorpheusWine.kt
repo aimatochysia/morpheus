@@ -16,7 +16,11 @@ import java.io.File
  */
 object MorpheusWine {
     /** Content entry name: "wine-" + versionName + "-" + versionCode of the package's profile.json. */
-    const val IDENTIFIER = "wine-11.3-arm64ec-1"
+    const val IDENTIFIER = "wine-11.3-arm64ec-2"
+
+    /** Earlier builds of the package that are replaced by [IDENTIFIER]. */
+    @JvmField
+    val REPLACED = setOf("wine-11.3-arm64ec-1")
     const val PACKAGE = "wine-11.3-arm64ec.wcp"
 
     @JvmStatic

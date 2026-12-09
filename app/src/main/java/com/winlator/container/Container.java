@@ -768,7 +768,8 @@ public class Container {
      * on GameNative's server). Any container that would get it uses Morpheus's Wine package instead.
      */
     private static String morpheusWine(String wineVersion) {
-        return WineInfo.isMainWineVersion(wineVersion) ? app.morpheus.runtime.MorpheusWine.IDENTIFIER : wineVersion;
+        return WineInfo.isMainWineVersion(wineVersion) || app.morpheus.runtime.MorpheusWine.REPLACED.contains(wineVersion)
+                ? app.morpheus.runtime.MorpheusWine.IDENTIFIER : wineVersion;
     }
 
     public File getConfigFile() {

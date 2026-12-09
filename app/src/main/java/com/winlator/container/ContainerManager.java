@@ -385,7 +385,7 @@ public class ContainerManager {
     public static volatile String lastCreateError;
 
     public boolean extractContainerPatternFile(String wineVersion, ContentsManager contentsManager, File containerDir, OnExtractFileListener onExtractFileListener) {
-        if (WineInfo.isMainWineVersion(wineVersion)) wineVersion = app.morpheus.runtime.MorpheusWine.IDENTIFIER;
+        if (WineInfo.isMainWineVersion(wineVersion) || app.morpheus.runtime.MorpheusWine.REPLACED.contains(wineVersion)) wineVersion = app.morpheus.runtime.MorpheusWine.IDENTIFIER;
         lastCreateError = null;
         // Morpheus's Wine is a downloaded content package: install it before resolving its path.
         try {

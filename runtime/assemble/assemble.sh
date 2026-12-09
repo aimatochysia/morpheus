@@ -41,7 +41,7 @@ cat > "$wcp/profile.json" <<JSON
 {
   "type": "Wine",
   "versionName": "$WINE_VERSION",
-  "versionCode": 1,
+  "versionCode": 2,
   "description": "Wine 11.3 arm64ec for Morpheus (bionic, LGPL-2.1+)",
   "files": [],
   "wine": { "binPath": "bin", "libPath": "lib", "prefixPack": "prefixPack.txz" }
